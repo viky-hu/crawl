@@ -1,0 +1,17 @@
+/node_modules/
+/.next/
+/out/
+/build/
+/coverage/
+/.env*
+!/.env.example
+/.vercel/
+*.log
+*.pem
+*.tsbuildinfo
+next-env.d.ts
+.eslintcache
+.DS_Store
+Thumbs.db
+/.idea/
+/.vscode/
