@@ -15,3 +15,26 @@ next-env.d.ts
 Thumbs.db
 /.idea/
 /.vscode/
+
+# Python local environments and generated files
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+
+# Local recruitment data, response snapshots, and investigation artifacts
+/data/
+/nankai_probe/
+/nankai_crawler/output/
+/nankai_data/output/
+*.sqlite
+*.sqlite3
+*.sqlite3-*
+*.db
+*.db-*
+*.jsonl
+*.zip
+*.doc
+*.docx
