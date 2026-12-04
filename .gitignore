@@ -1,16 +1,25 @@
+# Node / Next.js / Vinext / Cloudflare
 /node_modules/
 /.next/
+/.vinext/
+/.cloudflare/
+/.wrangler/
+/dist/
 /out/
 /build/
 /coverage/
 /.env*
 !/.env.example
+/.dev.vars*
 /.vercel/
 *.log
 *.pem
 *.tsbuildinfo
 next-env.d.ts
+worker-configuration.d.ts
 .eslintcache
+
+# OS & Editor
 .DS_Store
 Thumbs.db
 /.idea/
@@ -19,10 +28,14 @@ Thumbs.db
 # Python local environments and generated files
 __pycache__/
 *.py[cod]
+*.egg-info/
 .venv/
 venv/
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
 .coverage
+htmlcov/
 
 # Local recruitment data, response snapshots, and investigation artifacts
 /data/

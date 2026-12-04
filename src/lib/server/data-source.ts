@@ -44,28 +44,36 @@ function makeExcerpt(bodyRaw: string | null | undefined, descriptionRaw: string 
 }
 
 function resolveSqlitePath(): string | null {
-  const candidates = [
-    process.env.CRAWL_SQLITE_PATH,
-    path.join(process.cwd(), "nankai_data", "output", "recruitment.sqlite3"),
-  ].filter((p): p is string => Boolean(p));
+  try {
+    const candidates = [
+      process.env.CRAWL_SQLITE_PATH,
+      path.join(process.cwd(), "nankai_data", "output", "recruitment.sqlite3"),
+    ].filter((p): p is string => Boolean(p));
 
-  for (const candidate of candidates) {
-    if (fs.existsSync(candidate)) {
-      return candidate;
+    for (const candidate of candidates) {
+      if (fs.existsSync(candidate)) {
+        return candidate;
+      }
     }
+    return null;
+  } catch {
+    return null;
   }
-  return null;
 }
 
 function resolveRequestsLogPath(): string | null {
-  const candidates = [
-    path.join(process.cwd(), "nankai_probe", "evidence", "requests.jsonl"),
-    path.join(process.cwd(), "data", "evidence", "requests.jsonl"),
-  ];
-  for (const candidate of candidates) {
-    if (fs.existsSync(candidate)) return candidate;
+  try {
+    const candidates = [
+      path.join(process.cwd(), "nankai_probe", "evidence", "requests.jsonl"),
+      path.join(process.cwd(), "data", "evidence", "requests.jsonl"),
+    ];
+    for (const candidate of candidates) {
+      if (fs.existsSync(candidate)) return candidate;
+    }
+    return null;
+  } catch {
+    return null;
   }
-  return null;
 }
 
 function readCumulativeBudgetUsed(): number {
@@ -100,7 +108,7 @@ async function loadFromSqlite(dbPath: string): Promise<LoadedStore | null> {
     // Node 22.5+ / Node 24 ships built-in node:sqlite without native bindings
     const sqliteSpec = "node:sqlite";
     const sqliteModule = (await import(
-      /* webpackIgnore: true */ sqliteSpec
+      /* webpackIgnore: true */ /* @vite-ignore */ sqliteSpec
     )) as NodeSqliteModule;
     const db = new sqliteModule.DatabaseSync(dbPath, { readOnly: true });
     try {
