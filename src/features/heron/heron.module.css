@@ -1,0 +1,962 @@
+/* ==========================================================================
+   KAIROS HR — Heron AI Entrance Choreography & Settled Hero Design System
+   Color tokens sampled directly from heronaiapp.com computed styles & renders
+   ========================================================================== */
+
+.heronRoot {
+  /* Viewport-relative unit matching Heron's 1728px base (0.5787037vw -> 8.333px @ 1440px) */
+  --u: clamp(7.2px, 0.5787037037vw, 11.5px);
+
+  /* Verified Heron AI color tokens */
+  --heron-paper: #f4f4ed;
+  --heron-white: #ffffff;
+  --heron-ink: #282828;
+  --heron-ink-secondary: #414140;
+  --heron-ink-muted: rgba(40, 40, 40, 0.72);
+  --heron-brand: #fa3600;
+  --heron-reticle: #f15534;
+  --heron-border: #b3b3af;
+  --heron-ticks: #d9d9d9;
+  --heron-crosshair: #e0e0da;
+
+  /* Editorial Publication Typography:
+     Display/Masthead: Noto Serif SC (思源宋体 500/600, crisp print-journal contrast)
+     UI/Body/Nav:      Noto Sans SC (思源黑体 400/500, replacing chunky Microsoft YaHei)
+     Telemetry/Nums:   Cascadia Mono / Ubuntu Mono + Noto Sans SC */
+  --heron-font-display: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", serif;
+  --heron-font-sans: var(--font-google-sans), "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", sans-serif;
+  --heron-font-mono: "Cascadia Mono", "Ubuntu Mono", "Noto Sans SC", ui-monospace, monospace;
+
+  /* Frame geometry */
+  --frame-inset: calc(var(--u) * 0.8);
+  --nav-h: calc(var(--u) * 6.9);
+  --footer-h: calc(var(--u) * 16.8);
+  --border-w: max(1px, calc(var(--u) * 0.1));
+
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  background-color: var(--heron-paper);
+  color: var(--heron-ink);
+  font-family: var(--heron-font-sans);
+  font-size: calc(var(--u) * 1.6);
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  user-select: none;
+}
+
+/* Subtle organic archival drafting paper grain (matches Heron's tiled bg.svg) */
+.paperGrain {
+  background-color: var(--heron-paper);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.048'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 160px 160px;
+}
+
+/* Outer frame shell (1px #B3B3AF inset 0.8rem from viewport edges) */
+.frameShell {
+  position: absolute;
+  inset: var(--frame-inset);
+  border: var(--border-w) solid var(--heron-border);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ==========================================================================
+   UNDERLYING SETTLED HERO LAYER (revealed through Phase 2 polygon curtain)
+   ========================================================================== */
+
+.heroLayer {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* --- TOP NAVIGATION BAR (4 exact crawl sections) --- */
+.header {
+  position: relative;
+  z-index: 20;
+  flex: 0 0 var(--nav-h);
+  height: var(--nav-h);
+  display: grid;
+  grid-template-columns: 1fr repeat(4, calc(var(--u) * 17.6));
+  align-items: stretch;
+  border-bottom: var(--border-w) solid var(--heron-border);
+}
+
+.headerLogoWrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 calc(var(--u) * 2.4);
+  gap: calc(var(--u) * 1.6);
+}
+
+.headerLogoBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--u) * 1.25);
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  color: var(--heron-ink);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.headerLogoBtn:hover .logoWordmark {
+  opacity: 0.72;
+}
+
+.logoMark {
+  width: calc(var(--u) * 3.25);
+  height: calc(var(--u) * 3.25);
+  flex-shrink: 0;
+}
+
+.logoWordmark {
+  font-family: var(--heron-font-display);
+  font-size: max(17px, calc(var(--u) * 2.4));
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  color: var(--heron-ink);
+  display: inline-flex;
+  align-items: center;
+  transition: opacity 0.2s ease;
+}
+
+.replayMicroBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--u) * 0.55);
+  background: transparent;
+  border: var(--border-w) solid transparent;
+  padding: calc(var(--u) * 0.5) calc(var(--u) * 1.0);
+  font-family: var(--heron-font-sans);
+  font-size: max(11.5px, calc(var(--u) * 1.32));
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  color: var(--heron-ink-muted);
+  cursor: pointer;
+  opacity: 0;
+  transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.replayMicroBtn:hover {
+  color: var(--heron-brand);
+  border-color: var(--heron-border);
+  background-color: rgba(255, 255, 255, 0.45);
+}
+
+.navCell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: calc(var(--u) * 1.45) calc(var(--u) * 1.45) calc(var(--u) * 1.0);
+  text-decoration: none;
+  color: var(--heron-ink-muted);
+  transition: color 0.22s ease, background-color 0.22s ease;
+}
+
+/* Vertical divider animated independently during Step 3a */
+.navCellDivider {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: var(--border-w);
+  background-color: var(--heron-border);
+  transform-origin: top center;
+  opacity: 0;
+}
+
+.navCell:hover {
+  color: var(--heron-ink);
+  background-color: rgba(40, 40, 40, 0.025);
+}
+
+.navCellAccent {
+  color: var(--heron-brand);
+}
+
+.navCellAccent:hover {
+  color: var(--heron-brand);
+  background-color: rgba(250, 54, 0, 0.045);
+}
+
+.navCellLabel {
+  font-family: var(--heron-font-sans);
+  font-size: max(12.5px, calc(var(--u) * 1.5));
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0.08em;
+  opacity: 0;
+}
+
+.navCornerTick {
+  position: absolute;
+  right: calc(var(--u) * 0.9);
+  bottom: calc(var(--u) * 0.9);
+  width: calc(var(--u) * 0.55);
+  height: calc(var(--u) * 0.55);
+  border-right: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+  opacity: 0;
+}
+
+.navArrow {
+  position: absolute;
+  right: calc(var(--u) * 1.2);
+  bottom: calc(var(--u) * 1.0);
+  width: calc(var(--u) * 1.45);
+  height: calc(var(--u) * 1.45);
+  color: var(--heron-brand);
+  opacity: 0;
+  transition: transform 0.32s cubic-bezier(0.625, 0.05, 0, 1);
+}
+
+.navCellAccent:hover .navArrow {
+  transform: translateX(3px);
+}
+
+/* --- CENTER HERO STAGE (SHARED IDENTICAL GEOMETRY WITH PRELOADER) --- */
+.heroStage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.artworkFrameBox {
+  position: relative;
+  width: min(86%, calc(var(--u) * 144));
+  max-height: calc(100% - var(--u) * 4.2);
+  aspect-ratio: 2 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.artworkSvg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* --- ARCHITECTURAL PERIMETER TICKS & 4 CORNER `+` CROSSHAIRS --- */
+.bgBorder {
+  position: absolute;
+  inset: calc(var(--u) * 1.2);
+  pointer-events: none;
+  z-index: 3;
+  opacity: 0;
+}
+
+.borderPlus {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+}
+
+.plusTL {
+  top: 0;
+  left: 0;
+}
+
+.plusTR {
+  top: 0;
+  right: 0;
+}
+
+.plusBL {
+  bottom: 0;
+  left: 0;
+}
+
+.plusBR {
+  bottom: 0;
+  right: 0;
+}
+
+.borderTicksH {
+  position: absolute;
+  left: calc(var(--u) * 2.0);
+  right: calc(var(--u) * 2.0);
+  height: 6px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='6' viewBox='0 0 12 6'%3E%3Crect x='0' y='0' width='1' height='6' fill='%23D9D9D9'/%3E%3Crect x='6' y='2' width='1' height='4' fill='%23D9D9D9'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+}
+
+.ticksTop {
+  top: 2px;
+}
+
+.ticksBot {
+  bottom: 2px;
+  transform: scaleY(-1);
+}
+
+.borderTicksV {
+  position: absolute;
+  top: calc(var(--u) * 2.0);
+  bottom: calc(var(--u) * 2.0);
+  width: 6px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='12' viewBox='0 0 6 12'%3E%3Crect x='0' y='0' width='6' height='1' fill='%23D9D9D9'/%3E%3Crect x='2' y='6' width='4' height='1' fill='%23D9D9D9'/%3E%3C/svg%3E");
+  background-repeat: repeat-y;
+}
+
+.ticksLeft {
+  left: 2px;
+}
+
+.ticksRight {
+  right: 2px;
+  transform: scaleX(-1);
+}
+
+/* --- INTERACTIVE CANVAS CROSSHAIR & SIGNAL BEACONS --- */
+.interactHost {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.interactReady {
+  pointer-events: auto;
+  cursor: crosshair;
+}
+
+.beaconAnchor {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  z-index: 9;
+}
+
+.beaconSquare {
+  width: max(8px, calc(var(--u) * 1.15));
+  height: max(8px, calc(var(--u) * 1.15));
+  padding: 0;
+  border: 0;
+  background-color: var(--heron-brand);
+  cursor: pointer;
+  display: block;
+  animation: fadeLoop 1.5s ease-out infinite;
+  box-shadow: 0 0 0 0 rgba(250, 54, 0, 0.35);
+}
+
+.beaconSquare:hover,
+.beaconSquare:focus-visible {
+  outline: 1px solid var(--heron-ink);
+  outline-offset: 3px;
+}
+
+.beaconCard {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  width: max(205px, calc(var(--u) * 25));
+  background-color: rgba(244, 244, 237, 0.96);
+  border: var(--border-w) solid var(--heron-ink);
+  padding: calc(var(--u) * 1.2) calc(var(--u) * 1.4);
+  pointer-events: none;
+  box-shadow: 4px 4px 0 rgba(40, 40, 40, 0.12);
+}
+
+.beaconCardLeft {
+  left: 0;
+}
+
+.beaconCardRight {
+  right: 0;
+}
+
+.beaconCardCode {
+  font-family: var(--heron-font-mono);
+  font-size: max(11px, calc(var(--u) * 1.18));
+  color: var(--heron-brand);
+  letter-spacing: 0.04em;
+  margin-bottom: calc(var(--u) * 0.5);
+}
+
+.beaconCardTitle {
+  font-family: var(--heron-font-display);
+  font-size: max(14.5px, calc(var(--u) * 1.72));
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--heron-ink);
+  margin-bottom: calc(var(--u) * 0.45);
+}
+
+.beaconCardDetail {
+  margin: 0 0 calc(var(--u) * 0.75);
+  font-family: var(--heron-font-sans);
+  font-size: max(12px, calc(var(--u) * 1.38));
+  font-weight: 400;
+  line-height: 1.55;
+  color: var(--heron-ink-muted);
+}
+
+.beaconCardMetric {
+  font-family: var(--heron-font-mono);
+  font-size: max(11px, calc(var(--u) * 1.15));
+  color: var(--heron-ink);
+  padding-top: calc(var(--u) * 0.55);
+  border-top: 1px dashed var(--heron-border);
+}
+
+.dragMarquee {
+  position: absolute;
+  border: 1px dashed var(--heron-brand);
+  background-color: rgba(250, 54, 0, 0.055);
+  pointer-events: none;
+  z-index: 8;
+}
+
+.crosshairLayer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.22s ease;
+  z-index: 7;
+}
+
+.crosshairVisible {
+  opacity: 1;
+}
+
+.crosshairLineH {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background-color: var(--heron-crosshair);
+  mix-blend-mode: difference;
+  opacity: 0.32;
+  will-change: transform;
+}
+
+.crosshairLineV {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  background-color: var(--heron-crosshair);
+  mix-blend-mode: difference;
+  opacity: 0.32;
+  will-change: transform;
+}
+
+.crosshairReticle {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+}
+
+.reticlePlus {
+  position: absolute;
+  left: -8px;
+  top: -8px;
+  display: block;
+}
+
+.coordStack {
+  position: absolute;
+  left: 12px;
+  top: -22px;
+  display: flex;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.coordBadge {
+  font-family: var(--heron-font-mono);
+  font-size: max(11px, calc(var(--u) * 1.18));
+  font-weight: 500;
+  color: var(--heron-ink);
+  letter-spacing: 0.02em;
+  background-color: rgba(244, 244, 237, 0.9);
+  padding: 2px 5px;
+}
+
+.dragHintBadge {
+  position: absolute;
+  left: 12px;
+  top: 10px;
+  white-space: nowrap;
+  font-family: var(--heron-font-sans);
+  font-size: max(11px, calc(var(--u) * 1.16));
+  font-weight: 500;
+  color: var(--heron-ink-secondary);
+  background-color: rgba(244, 244, 237, 0.92);
+  border: 1px solid rgba(179, 179, 175, 0.75);
+  padding: 3px 7px;
+  letter-spacing: 0.02em;
+}
+
+/* --- BOTTOM HERO CONTENT STRIP --- */
+.heroFooter {
+  position: relative;
+  z-index: 15;
+  flex: 0 0 var(--footer-h);
+  height: var(--footer-h);
+  border-top: var(--border-w) solid var(--heron-border);
+  display: grid;
+  grid-template-columns: 1fr calc(var(--u) * 55.2) calc(var(--u) * 17.2);
+  grid-template-rows: 1fr calc(var(--u) * 4.35);
+}
+
+.heroTitleCell {
+  grid-column: 1 / 2;
+  grid-row: 1 / 3;
+  display: flex;
+  align-items: center;
+  padding: calc(var(--u) * 1.6) calc(var(--u) * 3.0);
+}
+
+.heroTitle {
+  margin: 0;
+  font-family: var(--heron-font-display);
+  font-size: calc(var(--u) * 5.2);
+  font-weight: 500;
+  line-height: 1.16;
+  letter-spacing: -0.025em;
+  color: var(--heron-ink);
+  visibility: hidden;
+}
+
+.heroSubCell {
+  position: relative;
+  grid-column: 2 / 3;
+  grid-row: 1 / 2;
+  display: flex;
+  align-items: center;
+  padding: calc(var(--u) * 1.4) calc(var(--u) * 2.6);
+}
+
+.footerVerticalRule {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: var(--border-w);
+  background-color: var(--heron-border);
+  opacity: 0;
+}
+
+.heroSubText {
+  width: 100%;
+  margin: 0;
+  font-family: var(--heron-font-sans);
+  font-size: max(13px, calc(var(--u) * 1.68));
+  font-weight: 400;
+  line-height: 1.62;
+  letter-spacing: 0.015em;
+  color: #343430;
+  visibility: hidden;
+}
+
+.heroSubHighlight {
+  font-family: var(--heron-font-display);
+  font-weight: 600;
+  color: var(--heron-ink);
+  text-decoration: underline;
+  text-underline-offset: calc(var(--u) * 0.44);
+  text-decoration-thickness: 1px;
+}
+
+.heroCtaCell {
+  position: relative;
+  grid-column: 3 / 4;
+  grid-row: 1 / 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: calc(var(--u) * 1.55) calc(var(--u) * 1.6);
+  text-decoration: none;
+  color: var(--heron-brand);
+  transition: background-color 0.28s cubic-bezier(0.625, 0.05, 0, 1);
+}
+
+.heroCtaCell:hover {
+  background-color: rgba(250, 54, 0, 0.05);
+}
+
+.heroCtaLabel {
+  font-family: var(--heron-font-sans);
+  font-size: max(12.5px, calc(var(--u) * 1.5));
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: 0.08em;
+  opacity: 0;
+}
+
+.heroCtaArrow {
+  align-self: flex-end;
+  width: calc(var(--u) * 1.55);
+  height: calc(var(--u) * 1.55);
+  color: var(--heron-brand);
+  opacity: 0;
+  transition: transform 0.34s cubic-bezier(0.625, 0.05, 0, 1);
+}
+
+.heroCtaCell:hover .heroCtaArrow {
+  transform: translateX(4px);
+}
+
+.heroMarqueeCell {
+  position: relative;
+  grid-column: 2 / 4;
+  grid-row: 2 / 3;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+
+.marqueeTopRule {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--border-w);
+  background-color: var(--heron-border);
+  opacity: 0;
+}
+
+.marqueeViewport {
+  width: 100%;
+  overflow: hidden;
+  display: flex;
+  opacity: 0;
+}
+
+.marqueeTrack {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: calc(var(--u) * 2.8);
+  padding-right: calc(var(--u) * 2.8);
+  animation: marqueeLeft 16s linear infinite;
+}
+
+.marqueeItem {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--u) * 0.75);
+  white-space: nowrap;
+  font-family: var(--heron-font-sans);
+  font-size: max(11.5px, calc(var(--u) * 1.38));
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  color: var(--heron-ink-secondary);
+}
+
+/* ==========================================================================
+   PRELOADER OVERLAY LAYER (Phase 1 wireframe + Phase 2 polygon curtain split)
+   ========================================================================== */
+
+.preloaderOverlay {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  pointer-events: all;
+}
+
+.preloaderMain {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  /* Starts fully opaque covering [0..100%]; Phase 2 opens center polygon slit */
+  clip-path: polygon(
+    0% 0%,
+    100% 0%,
+    100% 50%,
+    0% 50%,
+    0% 50%,
+    100% 50%,
+    100% 100%,
+    0% 100%
+  );
+  will-change: clip-path;
+}
+
+/* Spacer blocks mirroring exact nav & footer heights so artwork aligns 0.00px */
+.preloaderTopSpacer {
+  flex: 0 0 var(--nav-h);
+  height: var(--nav-h);
+}
+
+.preloaderArtworkStage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wireframeSvg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  visibility: hidden;
+}
+
+.preloaderBottomBand {
+  position: relative;
+  flex: 0 0 var(--footer-h);
+  height: var(--footer-h);
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 0.85fr);
+  align-items: end;
+  gap: calc(var(--u) * 3.2);
+  padding: 0 calc(var(--u) * 3.2) calc(var(--u) * 2.2);
+}
+
+.preloaderStatement {
+  font-family: var(--heron-font-display);
+  font-size: calc(var(--u) * 3.15);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--heron-ink);
+  opacity: 0;
+}
+
+.preloaderSpecBlock {
+  font-family: var(--heron-font-sans);
+  font-size: max(11.5px, calc(var(--u) * 1.28));
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0.03em;
+  color: var(--heron-ink-secondary);
+  opacity: 0;
+}
+
+.preloaderSpecHeader {
+  font-family: var(--heron-font-display);
+  color: var(--heron-ink);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  padding-bottom: calc(var(--u) * 0.65);
+  margin-bottom: calc(var(--u) * 0.65);
+  border-bottom: 1px dashed var(--heron-border);
+}
+
+.preloaderSpecGrid {
+  display: grid;
+  grid-template-columns: max(62px, calc(var(--u) * 8.2)) 1fr;
+  row-gap: calc(var(--u) * 0.5);
+  column-gap: calc(var(--u) * 1.2);
+}
+
+.preloaderSpecKey {
+  color: var(--heron-ink-muted);
+}
+
+.preloaderSpecVal {
+  color: var(--heron-ink);
+}
+
+.preloaderLogBlock {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: calc(var(--u) * 0.22);
+  font-family: var(--heron-font-mono);
+  font-size: max(11px, calc(var(--u) * 1.24));
+  font-weight: 500;
+  line-height: 1.42;
+  color: var(--heron-ink-secondary);
+  min-height: calc(var(--u) * 13.5);
+}
+
+.preloaderLogLine {
+  opacity: 0;
+  transform: translateY(3px);
+  white-space: nowrap;
+}
+
+.preloaderLogCode {
+  color: var(--heron-ink-muted);
+  margin-right: calc(var(--u) * 0.9);
+}
+
+/* --- HORIZONTAL #FA3600 PROGRESS LINE & SPLIT CURTAIN BLADES --- */
+.splitLinesHost {
+  position: absolute;
+  inset: 0;
+  z-index: 45;
+  pointer-events: none;
+}
+
+.progressPercentTag {
+  position: absolute;
+  left: calc(var(--u) * 3.2);
+  top: 50%;
+  transform: translateY(calc(-100% - var(--u) * 0.8));
+  font-family: var(--heron-font-mono);
+  font-size: max(12.5px, calc(var(--u) * 1.48));
+  font-weight: 600;
+  color: var(--heron-brand);
+  font-variant-numeric: tabular-nums;
+  opacity: 0;
+}
+
+.splitLine {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  height: var(--border-w);
+  width: 0%;
+  background-color: var(--heron-brand);
+  will-change: top, width, opacity;
+}
+
+/* ==========================================================================
+   KEYFRAMES & RESPONSIVE / REDUCED-MOTION RULES
+   ========================================================================== */
+
+@keyframes marqueeLeft {
+  0% {
+    transform: translate3d(0%, 0, 0);
+  }
+  100% {
+    transform: translate3d(-100%, 0, 0);
+  }
+}
+
+@keyframes fadeLoop {
+  0%,
+  100% {
+    opacity: 0.68;
+    transform: scale(0.94);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+@media (max-width: 1024px) {
+  .heronRoot {
+    --u: clamp(6.4px, 0.86vw, 8.8px);
+    --footer-h: calc(var(--u) * 21);
+  }
+
+  .header {
+    grid-template-columns: 1fr repeat(2, calc(var(--u) * 16));
+  }
+
+  .navCellHideTablet {
+    display: none;
+  }
+
+  .heroFooter {
+    grid-template-columns: 1fr calc(var(--u) * 34) calc(var(--u) * 15);
+  }
+
+  .heroTitle {
+    font-size: calc(var(--u) * 4.2);
+  }
+
+  .preloaderBottomBand {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .preloaderSpecBlock {
+    display: none;
+  }
+}
+
+@media (max-width: 680px) {
+  .heronRoot {
+    --u: clamp(5.8px, 1.85vw, 7.6px);
+    --nav-h: 52px;
+    --footer-h: 220px;
+  }
+
+  .header {
+    grid-template-columns: 1fr 122px;
+  }
+
+  .navCellHideMobile {
+    display: none;
+  }
+
+  .artworkFrameBox {
+    width: 88%;
+  }
+
+  .heroFooter {
+    grid-template-columns: 1fr 122px;
+    grid-template-rows: auto auto 36px;
+  }
+
+  .heroTitleCell {
+    grid-column: 1 / 3;
+    grid-row: 1 / 2;
+    padding: 12px 14px 6px;
+  }
+
+  .heroTitle {
+    font-size: clamp(22px, 6.2vw, 30px);
+  }
+
+  .heroSubCell {
+    grid-column: 1 / 2;
+    grid-row: 2 / 3;
+    padding: 6px 14px 10px;
+  }
+
+  .heroSubText {
+    font-size: 11.5px;
+  }
+
+  .heroCtaCell {
+    grid-column: 2 / 3;
+    grid-row: 2 / 3;
+    padding: 8px 10px;
+  }
+
+  .heroMarqueeCell {
+    grid-column: 1 / 3;
+    grid-row: 3 / 4;
+  }
+
+  .preloaderBottomBand {
+    grid-template-columns: 1fr;
+    padding: 0 16px 18px;
+  }
+
+  .preloaderLogBlock {
+    display: none;
+  }
+
+  .preloaderStatement {
+    font-size: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marqueeTrack,
+  .beaconSquare {
+    animation: none !important;
+  }
+}

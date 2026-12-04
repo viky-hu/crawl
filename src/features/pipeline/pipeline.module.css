@@ -1,0 +1,558 @@
+/* ==========================================================================
+   Crawl & Data Preprocessing Pipeline Workbench (/pipeline)
+   Heron Drafting Paper · Light Paper Dashed Monospace Log · 5-Step Spec Strip
+   ========================================================================== */
+
+.page {
+  padding: 24px 28px 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  container: pipeline-page / inline-size;
+}
+
+.noticeBanner {
+  padding: 9px 14px;
+  background: var(--surface-sunk);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.title {
+  margin: 4px 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(22px, 2.2cqw, 28px);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--ink);
+}
+
+.sub {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  color: var(--ink-3);
+  max-width: 72ch;
+  line-height: 1.55;
+}
+
+.statusBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 13px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-card);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+}
+
+.statusDot {
+  width: 7px;
+  height: 7px;
+  background: var(--ink-4);
+}
+
+.statusBadge[data-state="running"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.statusBadge[data-state="running"] .statusDot {
+  background: var(--accent);
+  animation: pulseSquare 1.1s ease-out infinite;
+}
+
+.statusBadge[data-state="completed_bounded_sample"] .statusDot,
+.statusBadge[data-state="completed_offline_replay"] .statusDot {
+  background: var(--ink);
+}
+
+.statusBadge[data-state="stopped"] .statusDot,
+.statusBadge[data-state="failed"] .statusDot {
+  background: var(--danger);
+}
+
+@keyframes pulseSquare {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+}
+
+/* Compliance & Budget Matrix with Blueprint Crosshairs */
+.guardWrap {
+  position: relative;
+}
+
+.guardGrid {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1.35fr repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line-strong);
+}
+
+@container pipeline-page (max-width: 840px) {
+  .guardGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.guardCell {
+  background: var(--surface-card);
+  padding: 15px 17px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.guardLabel {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-4);
+  letter-spacing: 0.08em;
+}
+
+.budgetTrack {
+  height: 8px;
+  background: var(--surface-sunk);
+  border: 1px solid var(--line);
+  margin-top: 4px;
+  overflow: hidden;
+}
+
+.budgetFill {
+  height: 100%;
+  background: var(--ink);
+  transition: width 260ms var(--ease-editorial);
+}
+
+.budgetFill[data-high="true"] {
+  background: var(--accent);
+}
+
+/* Main Split: Left Controller + Pipeline Steps | Right Light Paper Log */
+.mainSplit {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 16px;
+  align-items: stretch;
+}
+
+@container pipeline-page (max-width: 900px) {
+  .mainSplit {
+    grid-template-columns: 1fr;
+  }
+}
+
+.panelCard {
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--line-strong);
+  background: var(--surface-card);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.panelCard[data-accent="true"] {
+  border-top-color: var(--accent);
+}
+
+.panelTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.controlGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+  align-items: end;
+}
+
+.fieldLabel {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--ink-3);
+  margin-bottom: 5px;
+}
+
+.selectInput,
+.numberInput {
+  width: 100%;
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  background: var(--surface-paper);
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.selectInput:focus,
+.numberInput:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.checkboxLabel {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  color: var(--ink-2);
+  padding: 7px 0;
+  cursor: pointer;
+}
+
+.checkboxLabel input {
+  accent-color: var(--accent);
+}
+
+.runBtnRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.runBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 18px;
+  background: var(--accent);
+  color: #ffffff;
+  border: 1px solid var(--accent);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: background-color 140ms, border-color 140ms;
+}
+
+.runBtn:hover:not(:disabled) {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.runBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.errInline {
+  font-size: 12.5px;
+  color: var(--danger);
+  font-weight: 500;
+}
+
+/* 5-Step Architectural Pipeline Strip */
+.stepList {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+}
+
+.stepRow {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line-soft);
+  background: var(--surface-paper);
+  transition: border-color 160ms, background-color 160ms;
+}
+
+.stepRow:last-child {
+  border-bottom: none;
+}
+
+.stepRow[data-status="active"] {
+  border-left: 3px solid var(--accent);
+  background: var(--accent-softer);
+}
+
+.stepRow[data-status="done"] {
+  border-left: 3px solid var(--ink);
+  background: var(--surface-card);
+}
+
+.stepNum {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-4);
+  display: inline-flex;
+  align-items: center;
+}
+
+.stepRow[data-status="active"] .stepNum {
+  color: var(--accent);
+}
+
+.stepRow[data-status="done"] .stepNum {
+  color: var(--ink);
+}
+
+.stepName {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.stepCount {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--ink-3);
+}
+
+.receiptBox {
+  padding: 12px 14px;
+  background: var(--surface-paper);
+  border: 1px dashed var(--line);
+  font-size: 12.5px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.receiptLink {
+  color: var(--accent);
+  font-weight: 600;
+  border-bottom: 1px solid transparent;
+  transition: border-color 130ms;
+}
+
+.receiptLink:hover {
+  border-bottom-color: var(--accent);
+}
+
+/* Light Drafting Paper Monospace Log Card (echoing / preloader 01..08 logs) */
+.logCard {
+  position: relative;
+  background: var(--surface-card);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 300px;
+}
+
+.logHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 10px;
+  border-bottom: 1px dashed var(--line);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  color: var(--ink-3);
+}
+
+.logStateTag {
+  padding: 2px 7px;
+  border: 1px solid var(--line);
+  background: var(--surface-paper);
+  color: var(--ink-2);
+  font-size: 10.5px;
+}
+
+.logStateTag[data-running="true"] {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.logBody {
+  flex: 1;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.65;
+  overflow-y: auto;
+  max-height: 380px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.logLine {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  gap: 8px;
+  color: var(--ink-2);
+  word-break: break-word;
+  padding: 2px 0;
+  border-bottom: 1px dotted rgba(40, 40, 40, 0.09);
+}
+
+.logLine:last-child {
+  border-bottom: none;
+}
+
+.logIndex {
+  color: var(--ink-4);
+  user-select: none;
+}
+
+/* Preprocessing Quality Audit Workbench */
+.qaSection {
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--line-strong);
+  background: var(--surface-card);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.qaHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px dashed var(--line);
+}
+
+.qaSplit {
+  display: grid;
+  grid-template-columns: minmax(240px, 0.85fr) minmax(0, 1.4fr);
+  gap: 16px;
+  align-items: start;
+}
+
+@container pipeline-page (max-width: 820px) {
+  .qaSplit {
+    grid-template-columns: 1fr;
+  }
+}
+
+.sampleList {
+  border: 1px solid var(--line);
+  max-height: 380px;
+  overflow-y: auto;
+}
+
+.sampleBtn {
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  border: none;
+  border-bottom: 1px solid var(--line-soft);
+  background: var(--surface-paper);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: background-color 120ms;
+}
+
+.sampleBtn:last-child {
+  border-bottom: none;
+}
+
+.sampleBtn:hover {
+  background: var(--surface-hover);
+}
+
+.sampleBtn[data-selected="true"] {
+  background: var(--surface-selected);
+  border-left: 3px solid var(--accent);
+}
+
+.sampleTitle {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sampleMeta {
+  font-size: 11px;
+  color: var(--ink-3);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.flagBadge {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+  padding: 1px 6px;
+}
+
+.diffTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  border: 1px solid var(--line-strong);
+}
+
+.diffTable th,
+.diffTable td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--line-soft);
+  border-right: 1px solid var(--line-soft);
+  text-align: left;
+  vertical-align: top;
+}
+
+.diffTable th {
+  background: var(--surface-sunk);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--ink-3);
+}
+
+.diffTable td {
+  background: var(--surface-paper);
+  color: var(--ink-2);
+  word-break: break-word;
+}
+
+@media (max-width: 720px) {
+  .page {
+    padding: 16px 14px 40px;
+  }
+}

@@ -1,1 +1,177 @@
 @import "tailwindcss";
+
+:root {
+  /* ==========================================================================
+     Unified Heron Archival Drafting Paper Design System (d:\crawl)
+     100% aligned with the / entrance page tokens, grid unit & typography
+     ========================================================================== */
+  --u: clamp(7.2px, 0.5787037037vw, 11.5px);
+  --frame-inset: calc(var(--u) * 0.8);
+  --nav-h: calc(var(--u) * 6.9);
+  --border-w: max(1px, calc(var(--u) * 0.1));
+
+  /* Archival Paper Surfaces */
+  --heron-paper: #f4f4ed;
+  --surface-desk: #f4f4ed;
+  --surface-paper: #f4f4ed;
+  --surface-card: #fafaf5;
+  --surface-sunk: #eaeae1;
+  --surface-hover: #ecece3;
+  --surface-selected: #e6e6db;
+
+  /* Monochrome Ink Hierarchy */
+  --ink: #282828;
+  --ink-2: #414140;
+  --ink-3: rgba(40, 40, 40, 0.7);
+  --ink-4: rgba(40, 40, 40, 0.46);
+  --ink-inverse: #f4f4ed;
+
+  /* 1px Architectural Structural Hairlines */
+  --line: #b3b3af;
+  --line-soft: rgba(40, 40, 40, 0.14);
+  --line-strong: #282828;
+  --ticks: #d9d9d9;
+
+  /* Single Signature Vermilion Accent */
+  --accent: #fa3600;
+  --accent-hover: #d82f00;
+  --accent-soft: rgba(250, 54, 0, 0.068);
+  --accent-softer: rgba(250, 54, 0, 0.036);
+  --accent-line: rgba(250, 54, 0, 0.42);
+
+  /* Restrained Monochrome-First Status Semantics */
+  --ok: #282828;
+  --ok-soft: rgba(40, 40, 40, 0.07);
+  --warn: #7c4d0f;
+  --warn-soft: rgba(124, 77, 15, 0.08);
+  --danger: #fa3600;
+  --danger-soft: rgba(250, 54, 0, 0.075);
+
+  /* Editorial Publication Typography */
+  --font-display: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", serif;
+  --font-ui: var(--font-google-sans), "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-mono: "Cascadia Mono", "Ubuntu Mono", "Noto Sans SC", ui-monospace, Consolas, monospace;
+
+  /* Sharp 0px Architectural Corners & Motion */
+  --radius-xs: 0px;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --shadow-card: 4px 4px 0 rgba(40, 40, 40, 0.11);
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-heron: cubic-bezier(0.625, 0.05, 0, 1);
+}
+
+@media (max-width: 1024px) {
+  :root {
+    --u: clamp(6.4px, 0.86vw, 8.8px);
+  }
+}
+
+@media (max-width: 680px) {
+  :root {
+    --u: clamp(5.8px, 1.85vw, 7.6px);
+    --nav-h: 52px;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background-color: var(--surface-paper);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  overflow: hidden;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  color: inherit;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 1.5px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Shared Archival Paper Grain (identical to Heron entrance page) */
+.paper-grain {
+  background-color: var(--surface-paper);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.048'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 160px 160px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.kicker {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  line-height: 1.2;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Crisp Architectural 0px Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(40, 40, 40, 0.2);
+  border-radius: 0;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(40, 40, 40, 0.38);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
