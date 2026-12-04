@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { AppLink } from "@/components/navigation/AppLink";
 import { BlueprintCorners } from "@/components/ui/BlueprintCorners";
 import { ArrowLeftIcon } from "@/components/ui/Icons";
 
@@ -41,7 +41,7 @@ export default function NotFound() {
           该招聘或企业编号可能尚未收录，或已不在当前本地数据库中。
         </p>
         <div style={{ marginTop: 8 }}>
-          <Link
+          <AppLink
             href="/jobs"
             style={{
               display: "inline-flex",
@@ -57,7 +57,7 @@ export default function NotFound() {
           >
             <ArrowLeftIcon size={14} />
             <span>返回校招推送</span>
-          </Link>
+          </AppLink>
         </div>
       </div>
     </div>

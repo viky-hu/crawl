@@ -2,7 +2,7 @@
 
 南开大学公开校招信息采集、确定字段规范化与求职推送展示系统。
 
-- **前端栈**：Next.js 16 App Router、React 19、TypeScript 5、Tailwind CSS 4、GSAP 3 与 `@gsap/react`，支持 Vinext + Cloudflare 构建与部署；依赖由 `pnpm 10.6.1` 管理，需要 `Node.js >= 20.9.0`。
+- **前端栈**：Next.js 16 App Router、React 19、TypeScript 5、Tailwind CSS 4、GSAP 3 与 `@gsap/react`；依赖由 `pnpm 10.6.1` 管理，需要 `Node.js >= 20.9.0`。
 - **数据底座**：Python `nankai_crawler`（合规有界采集）与 `nankai_data`（确定字段清洗 + SQLite 存储），严格保留技能要求、职责、福利与薪资原文。
 
 ---
@@ -51,13 +51,11 @@ pnpm build
 pnpm start
 ```
 
-### Vinext / Cloudflare 模式
+### 静态导出与 vnext 部署
 
 ```bash
-pnpm dev:vinext    # 本地 Vite 开发服务（默认端口 3001）
-pnpm build:vinext  # 构建 Vinext 产物
-pnpm start:vinext  # 本地预览构建产物
-pnpm deploy:vinext # 部署至 Cloudflare
+pnpm run build:static # 生成纯静态输出目录 ./out
+vnext deploy ./out    # 发布静态站点至 vnext
 ```
 
 ---

@@ -1,242 +1,896 @@
 /* ==========================================================================
-   Market Insights (/insights) & Employer Dossier (/companies/[id])
-   Heron Monochrome Engraving Aesthetic · Hatch/Stipple Patterns · #FA3600 Focus
+   Market Insights (/insights) — Single-Focus Workbench + Live Matched Jobs
+   Heron Archival Drafting Paper · Zero-Jump Split Layout · Bespoke Visualizations
    ========================================================================== */
 
 .page {
-  padding: 24px 28px 56px;
   display: flex;
   flex-direction: column;
-  gap: 22px;
-  container: insights-page / inline-size;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  container: insights-workspace / inline-size;
 }
 
-.noticeBanner {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 9px 14px;
-  background: var(--surface-sunk);
-  border: 1px solid var(--line);
-  border-left: 3px solid var(--accent);
-  font-size: 12px;
-  color: var(--ink-2);
-}
-
-.header {
+/* --- TOP SINGLE-ROW LENS SWITCHER + INLINE SCOPE TELEMETRY --- */
+.controlBar {
+  flex: 0 0 auto;
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  gap: 14px;
-  padding-bottom: 16px;
+  gap: 10px 18px;
+  padding: 11px 22px;
   border-bottom: 1px solid var(--line);
+  background: rgba(250, 250, 245, 0.62);
 }
 
-.title {
+.inlineTelemetry {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+}
+
+.telemetryItem {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.telemetryItem dt {
+  color: var(--ink-4);
+  font-size: 11.5px;
+}
+
+.telemetryItem dd {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- LOCKED DUAL-COLUMN SPLIT WORKBENCH --- */
+.workspaceSplit {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 56fr) minmax(260px, 44fr);
+  overflow: hidden;
+}
+
+@container insights-workspace (max-width: 740px) {
+  .workspaceSplit {
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+}
+
+/* --- LEFT COLUMN: SINGLE-FOCUS VISUALIZATION CANVAS --- */
+.visualColumn {
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  border-right: 1px solid var(--line);
+  padding: clamp(18px, 2.2cqw, 28px) clamp(18px, 2.6cqw, 32px) 32px;
+  container: visual-pane / inline-size;
+}
+
+@container insights-workspace (max-width: 740px) {
+  .visualColumn {
+    flex: 0 0 auto;
+    height: auto;
+    overflow: visible;
+    border-right: none;
+    border-bottom: 1px solid var(--line);
+  }
+}
+
+.visualBody {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+}
+
+.visualHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 14px;
+}
+
+.visualTitle {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(22px, 2.2cqw, 28px);
+  font-size: clamp(19px, 2.1cqw, 23px);
   font-weight: 600;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.02em;
   color: var(--ink);
 }
 
-.sub {
-  margin: 6px 0 0;
+.visualHint {
+  margin: 5px 0 0;
   font-size: 12.5px;
   color: var(--ink-3);
-  max-width: 72ch;
   line-height: 1.55;
 }
 
-.drillBar {
+.visualTag {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  color: var(--ink-4);
+  padding: 3px 8px;
+  border: 1px solid var(--line);
+  background: var(--surface-card);
+  white-space: nowrap;
+}
+
+/* Shared 3-Cell Honest Spec Footer under Visualizations */
+.specFooterGrid {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+}
+
+@container visual-pane (max-width: 520px) {
+  .specFooterGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.specFooterCell {
+  background: var(--surface-card);
+  padding: 11px 14px;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.specFooterCell dt {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--ink-4);
+  letter-spacing: 0.06em;
+}
+
+.specFooterCell dd {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.specMuted {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ink-3);
+}
+
+/* --- 1. SALARY VERTICAL STAIRCASE COLUMN CHART --- */
+.columnCanvasWrap {
+  position: relative;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-card);
+  padding: 26px 22px 18px;
+}
+
+.columnPlot {
+  position: relative;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 10px;
+  align-items: stretch;
+}
+
+.columnGridLines {
+  display: flex;
+  flex-direction: column;
   justify-content: space-between;
-  gap: 12px;
-  padding: 12px 16px;
-  background: var(--surface-card);
-  border: 1px solid var(--line-strong);
-  border-left: 3px solid var(--accent);
+  padding-top: 28px;
+  padding-bottom: 44px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--ink-4);
+  text-align: right;
+  user-select: none;
 }
 
-.drillInfo {
+.columnBarsArea {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: clamp(8px, 1.8cqw, 20px);
+  align-items: end;
+  min-height: 286px;
+}
+
+.columnItem {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   align-items: center;
-  gap: 8px;
-  font-size: 12.5px;
-  color: var(--ink);
-}
-
-.drillTag {
-  padding: 2px 8px;
-  border: 1px solid var(--accent-line);
-  background: var(--accent-soft);
-  color: var(--accent);
-  font-size: 12px;
-  font-weight: 500;
-}
-
-.drillActions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.primaryLinkBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 14px;
-  background: var(--accent);
-  color: #ffffff;
-  font-size: 12.5px;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  border: 1px solid var(--accent);
-  transition: background-color 140ms, border-color 140ms;
-}
-
-.primaryLinkBtn:hover {
-  background: var(--accent-hover);
-  border-color: var(--accent-hover);
-}
-
-.ghostBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 7px 12px;
-  background: var(--surface-card);
-  color: var(--ink);
-  border: 1px solid var(--line-strong);
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.04em;
+  gap: 10px;
+  height: 100%;
+  border: none;
+  background: transparent;
+  padding: 0;
   cursor: pointer;
-  transition: border-color 140ms, color 140ms, background-color 140ms;
+  transition: opacity 160ms ease;
 }
 
-.ghostBtn:hover {
-  border-color: var(--accent);
+.columnItem[data-dimmed="true"] {
+  opacity: 0.34;
+}
+
+.columnBarStage {
+  position: relative;
+  width: 100%;
+  height: 238px;
+  padding-top: 28px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  border-bottom: 1.5px solid var(--line-strong);
+}
+
+.columnBarPlotInner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background-image: linear-gradient(
+    to bottom,
+    rgba(179, 179, 175, 0.36) 1px,
+    transparent 1px
+  );
+  background-size: 100% 50%;
+  background-repeat: repeat-y;
+}
+
+.columnMetricTop {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.columnCount {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.columnItem[data-active="true"] .columnCount,
+.columnItem:hover .columnCount {
   color: var(--accent);
-  background: var(--accent-softer);
 }
 
-/* 4-Cell Honest Scope KPI Matrix with Blueprint Crosshairs */
-.kpiWrap {
+.columnPct {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--ink-4);
+}
+
+.columnBar {
+  width: min(64px, 76%);
+  background: var(--ink);
+  transition: background-color 150ms ease, transform 160ms var(--ease-editorial);
+  transform-origin: bottom center;
+}
+
+.columnItem:hover .columnBar {
+  background: var(--accent);
+}
+
+.columnItem[data-active="true"] .columnBar {
+  background: var(--accent);
+  box-shadow: 0 -3px 0 0 var(--ink);
+}
+
+.columnItem[data-missing="true"] .columnBar {
+  background-color: #ecece3;
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgba(40, 40, 40, 0.34) 0 1.5px,
+    transparent 1.5px 5.5px
+  );
+  border: 1px solid var(--line-strong);
+  border-bottom: none;
+}
+
+.columnItem[data-missing="true"][data-active="true"] .columnBar {
+  background-color: var(--accent-soft);
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgba(250, 54, 0, 0.42) 0 1.5px,
+    transparent 1.5px 5.5px
+  );
+  border-color: var(--accent);
+}
+
+.columnLabel {
+  min-height: 34px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--ink-2);
+  text-align: center;
+  word-break: break-word;
+}
+
+.columnItem[data-active="true"] .columnLabel {
+  color: var(--accent);
+}
+
+/* --- 2. LOCATION PROPORTIONAL ARCHITECTURAL CITY MATRIX --- */
+.matrixWrap {
   position: relative;
 }
 
-.kpiGrid {
-  margin: 0;
+.cityGrid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 1px;
   background: var(--line);
   border: 1px solid var(--line-strong);
 }
 
-@container insights-page (max-width: 780px) {
-  .kpiGrid {
+.cityTile {
+  grid-column: span 2;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 16px 14px;
+  border: none;
+  background: var(--surface-card);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 140ms ease, opacity 150ms ease;
+}
+
+.cityTile[data-primary="true"] {
+  grid-column: span 3;
+  padding: 20px 20px 16px;
+}
+
+@container visual-pane (max-width: 560px) {
+  .cityGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cityTile,
+  .cityTile[data-primary="true"] {
+    grid-column: span 1;
   }
 }
 
-.kpiCell {
+.cityTile:hover {
+  background: var(--surface-hover);
+}
+
+.cityTile[data-dimmed="true"] {
+  opacity: 0.36;
+}
+
+.cityTile[data-active="true"] {
+  background: var(--accent-softer);
+  box-shadow: inset 0 3px 0 0 var(--accent);
+}
+
+.cityTile[data-missing="true"] {
+  background-color: var(--surface-paper);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(40, 40, 40, 0.05) 0 1px,
+    transparent 1px 7px
+  );
+}
+
+.cityTileTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cityTileCode {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-4);
+}
+
+.cityTile[data-active="true"] .cityTileCode {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.cityTileShare {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+.cityTileMain {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.cityTileName {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.cityTile[data-primary="true"] .cityTileName {
+  font-size: 21px;
+}
+
+.cityTile[data-active="true"] .cityTileName {
+  color: var(--accent);
+}
+
+.cityTileCount {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.cityTile[data-primary="true"] .cityTileCount {
+  font-size: 36px;
+}
+
+.cityTile[data-active="true"] .cityTileCount {
+  color: var(--accent);
+}
+
+.cityTileBarTrack {
+  display: block;
+  width: 100%;
+  height: 4px;
+  background: var(--surface-sunk);
+}
+
+.cityTileBarFill {
+  display: block;
+  height: 100%;
+  background: var(--ink);
+  transition: background-color 140ms ease;
+}
+
+.cityTile[data-active="true"] .cityTileBarFill,
+.cityTile:hover .cityTileBarFill {
+  background: var(--accent);
+}
+
+/* --- 3. JOB TYPE DONUT RING + SYNCHRONIZED SPEC INDEX --- */
+.donutCard {
+  position: relative;
+  border: 1px solid var(--line-strong);
   background: var(--surface-card);
-  padding: 16px 18px;
+  padding: 22px;
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 24px;
+  align-items: center;
+}
+
+@container visual-pane (max-width: 620px) {
+  .donutCard {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+
+  .donutIndexList {
+    width: 100%;
+  }
+}
+
+.donutStage {
+  position: relative;
+  width: 236px;
+  height: 236px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.donutSvg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.donutCenter {
+  position: absolute;
+  inset: 52px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  pointer-events: none;
+  gap: 3px;
 }
 
-.kpiLabel {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--ink-4);
-  letter-spacing: 0.08em;
-}
-
-.kpiNumber {
-  margin: 0;
+.donutCenterNum {
   font-family: var(--font-display);
-  font-size: 32px;
+  font-size: 36px;
   font-weight: 500;
-  line-height: 1.06;
+  line-height: 1;
   color: var(--ink);
 }
 
-.kpiDateRange {
-  margin: 4px 0 0;
-  font-size: 14.5px;
+.donutCenterLabel {
+  font-size: 12.5px;
   font-weight: 600;
-  line-height: 1.35;
-  color: var(--ink);
+  color: var(--ink-2);
+  max-width: 112px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.kpiHint {
+.donutCenterPct {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--accent);
+}
+
+.donutIndexList {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--line-soft);
+}
+
+.donutIndexRow {
+  display: grid;
+  grid-template-columns: 26px 10px minmax(0, 1fr) 44px 34px;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 8px;
+  border: none;
+  border-bottom: 1px solid var(--line-soft);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 130ms ease, opacity 140ms ease;
+}
+
+.donutIndexRow:hover,
+.donutIndexRow[data-hovered="true"] {
+  background: var(--surface-hover);
+}
+
+.donutIndexRow[data-active="true"] {
+  background: var(--accent-soft);
+}
+
+.donutIndexRow[data-dimmed="true"] {
+  opacity: 0.4;
+}
+
+.donutRowNo {
   font-family: var(--font-mono);
   font-size: 11px;
   color: var(--ink-4);
 }
 
-/* Monochrome Architectural Engraving Proportional Ribbon */
-.ribbonCard {
+.donutIndexRow[data-active="true"] .donutRowNo {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.donutSwatch {
+  width: 10px;
+  height: 10px;
+  border: 1px solid rgba(40, 40, 40, 0.35);
+}
+
+.donutRowLabel {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.donutIndexRow[data-active="true"] .donutRowLabel {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.donutRowPct {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--ink-3);
+  text-align: right;
+}
+
+.donutRowCount {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  text-align: right;
+}
+
+.donutIndexRow[data-active="true"] .donutRowCount {
+  color: var(--accent);
+}
+
+/* --- 4. MONTHLY TIMELINE COMBO CHART --- */
+.timelineCard {
   position: relative;
-  padding: 16px 18px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-card);
+  padding: 18px 20px 14px;
+}
+
+.timelineSvg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* --- 5. EMPLOYER FOCUS BOARD + COMPACT COMPOSITION RIBBONS --- */
+.employerListWrap {
+  position: relative;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-card);
+}
+
+.employerList {
+  display: flex;
+  flex-direction: column;
+}
+
+.employerRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  border-bottom: 1px solid var(--line-soft);
+  transition: background-color 130ms ease, opacity 140ms ease;
+}
+
+.employerRow:last-child {
+  border-bottom: none;
+}
+
+.employerRow:hover {
+  background: var(--surface-hover);
+}
+
+.employerRow[data-active="true"] {
+  background: var(--accent-softer);
+  box-shadow: inset 3px 0 0 0 var(--accent);
+}
+
+.employerRow[data-dimmed="true"] {
+  opacity: 0.42;
+}
+
+.employerMainBtn {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) 110px;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 12px 11px 14px;
+  border: none;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  min-width: 0;
+}
+
+@container visual-pane (max-width: 520px) {
+  .employerMainBtn {
+    grid-template-columns: 24px minmax(0, 1fr) 52px;
+  }
+
+  .employerMeterTrack {
+    display: none;
+  }
+}
+
+.employerNo {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-4);
+}
+
+.employerRow[data-active="true"] .employerNo {
+  color: var(--accent);
+}
+
+.employerInfo {
+  min-width: 0;
+}
+
+.employerName {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.employerRow[data-active="true"] .employerName {
+  color: var(--accent);
+}
+
+.employerMeta {
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: var(--ink-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.employerMeter {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.employerMeterTrack {
+  flex: 1 1 auto;
+  height: 7px;
+  background: var(--surface-sunk);
+  border: 1px solid rgba(40, 40, 40, 0.08);
+}
+
+.employerMeterFill {
+  display: block;
+  height: 100%;
+  background: var(--ink);
+}
+
+.employerRow[data-active="true"] .employerMeterFill {
+  background: var(--accent);
+}
+
+.employerCount {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+  min-width: 20px;
+  text-align: right;
+}
+
+.employerRow[data-active="true"] .employerCount {
+  color: var(--accent);
+}
+
+.dossierChipBtn {
+  margin-right: 12px;
+  padding: 4px 9px;
+  border: 1px solid var(--line);
+  background: var(--surface-paper);
+  font-size: 11.5px;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: border-color 130ms, color 130ms, background-color 130ms;
+}
+
+.dossierChipBtn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.dossierChipMuted {
+  margin-right: 14px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-4);
+}
+
+.employerRibbons {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px 16px;
   border: 1px solid var(--line);
   background: var(--surface-card);
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
 }
 
-.ribbonHeader {
+.miniRibbonBlock {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.miniRibbonHead {
+  display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
 }
 
-.ribbonTitle {
-  font-family: var(--font-display);
-  font-size: 15px;
+.miniRibbonLabel {
+  font-family: var(--font-mono);
+  font-size: 11px;
   font-weight: 600;
-  color: var(--ink);
+  letter-spacing: 0.06em;
+  color: var(--ink-2);
 }
 
 .ribbonTrack {
   display: flex;
-  height: 18px;
+  height: 12px;
   gap: 2px;
   padding: 2px;
   border: 1px solid var(--line-strong);
   background: var(--surface-paper);
 }
 
-.ribbonSegment {
-  border: none;
-  padding: 0;
-  cursor: pointer;
-  min-width: 10px;
-  transition: opacity 140ms ease, background-color 140ms ease;
+.ribbonSegmentStatic {
+  min-width: 8px;
 }
 
-.ribbonSegment[data-dimmed="true"] {
-  opacity: 0.24;
+.miniRibbonLegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-size: 11.5px;
+  color: var(--ink-2);
 }
 
-.ribbonSegment[data-active="true"] {
-  background: var(--accent) !important;
-  opacity: 1 !important;
+.miniLegendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
-/* Monochrome engraving texture tones for ribbon & legend swatches */
+.legendSwatch {
+  width: 9px;
+  height: 9px;
+  border: 1px solid rgba(40, 40, 40, 0.36);
+  flex-shrink: 0;
+}
+
+.coverageNote {
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+  font-size: 11.5px;
+  color: var(--ink-3);
+}
+
+/* Monochrome engraving texture tones for ribbons */
 .tone0 {
   background-color: #282828;
 }
@@ -283,298 +937,338 @@
     rgba(40, 40, 40, 0.22) 0 1px,
     transparent 1px 5px
   );
-  box-shadow: inset 0 0 0 1px rgba(40, 40, 40, 0.24);
 }
 
-.ribbonLegend {
+/* --- RIGHT COLUMN: STEADY ZERO-JUMP LIVE MATCHED JOBS COMPANION --- */
+.matchColumn {
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px 16px;
-  font-size: 12px;
-  color: var(--ink-2);
+  flex-direction: column;
+  background: rgba(250, 250, 245, 0.38);
+  overflow: hidden;
 }
 
-.legendItem {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  border: 1px solid transparent;
-  background: transparent;
-  padding: 3px 6px;
-  cursor: pointer;
-  font-size: 12px;
-  color: var(--ink-2);
-  transition: border-color 120ms, background-color 120ms, color 120ms;
-}
-
-.legendItem:hover {
-  border-color: var(--line);
-  color: var(--ink);
-}
-
-.legendItem[data-active="true"] {
-  border-color: var(--accent-line);
-  background: var(--accent-soft);
-  color: var(--accent);
-  font-weight: 600;
-}
-
-.legendSwatch {
-  width: 11px;
-  height: 11px;
-  border: 1px solid rgba(40, 40, 40, 0.36);
-  flex-shrink: 0;
-}
-
-.legendItem[data-active="true"] .legendSwatch {
-  background: var(--accent) !important;
-  border-color: var(--accent);
-}
-
-/* Main Chart Grid */
-.chartGrid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-}
-
-@container insights-page (max-width: 840px) {
-  .chartGrid {
-    grid-template-columns: 1fr;
+@container insights-workspace (max-width: 740px) {
+  .matchColumn {
+    flex: 0 0 auto;
+    height: auto;
+    overflow: visible;
   }
 }
 
-.chartCard {
-  position: relative;
-  border: 1px solid var(--line);
-  border-top: 2px solid var(--line-strong);
-  background: var(--surface-card);
-  padding: 18px 20px;
+.matchHeader {
+  flex: 0 0 auto;
   display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.chartCard[data-accent="true"] {
-  border-top-color: var(--accent);
-}
-
-.chartTitleRow {
-  display: flex;
-  align-items: baseline;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding-bottom: 10px;
-  border-bottom: 1px dashed var(--line);
+  gap: 8px 12px;
+  padding: 11px 18px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-sunk);
 }
 
-.chartTitle {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 16px;
+.matchHeaderLeft {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.selectionChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border: 1px solid var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 12px;
   font-weight: 600;
-  color: var(--ink);
+  max-width: 200px;
 }
 
-.chartNote {
-  margin: 0;
+.selectionChip span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.selectionChip button {
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  padding: 0;
+  display: inline-flex;
+}
+
+.matchCount,
+.matchAllLabel {
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+
+.matchHeaderRight {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+.ghostSmallBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 9px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-card);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 130ms, color 130ms;
+}
+
+.ghostSmallBtn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.drillLinkBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 11px;
+  background: var(--ink);
+  border: 1px solid var(--ink);
+  color: var(--surface-paper);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  transition: background-color 140ms, border-color 140ms;
+}
+
+.drillLinkBtn:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.matchList {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+@container insights-workspace (max-width: 740px) {
+  .matchList {
+    overflow: visible;
+  }
+}
+
+.matchJobCard {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 10px;
+  padding: 13px 18px;
+  border-bottom: 1px solid var(--line-soft);
+  cursor: pointer;
+  transition: background-color 130ms ease;
+}
+
+.matchJobCard:hover {
+  background: var(--surface-hover);
+}
+
+.matchJobSeq {
   font-family: var(--font-mono);
   font-size: 11px;
   color: var(--ink-4);
-  line-height: 1.5;
+  padding-top: 3px;
 }
 
-/* Horizontal Bar List (Monochrome Ink + Vermilion Active/Top Highlight) */
-.barList {
+.matchJobMain {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
 
-.barRow {
-  display: grid;
-  grid-template-columns: minmax(90px, 148px) minmax(0, 1fr) 44px;
-  align-items: center;
+.matchJobTop {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
   gap: 10px;
-  padding: 5px 7px;
+}
+
+.matchJobTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.38;
+  color: var(--ink);
+  word-break: break-word;
+}
+
+.matchJobCard:hover .matchJobTitle {
+  color: var(--accent);
+}
+
+.matchJobSalary {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.matchJobSalary[data-missing="true"] {
+  color: var(--ink-4);
+  font-weight: 400;
+  font-size: 11px;
+}
+
+.matchJobMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.matchJobFacts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  font-size: 12px;
+  color: var(--ink-3);
+  line-height: 1.45;
+  min-width: 0;
+}
+
+.matchCompanyBtn {
+  border: none;
+  background: transparent;
+  padding: 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-2);
+  cursor: pointer;
+  text-align: left;
+  transition: color 120ms;
+}
+
+.matchCompanyBtn:hover {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.factSep {
+  margin: 0 6px;
+  color: var(--line);
+}
+
+.matchBookmarkBtn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
   border: 1px solid transparent;
   background: transparent;
-  text-align: left;
-  cursor: pointer;
-  transition: opacity 130ms, background-color 130ms, border-color 130ms;
-}
-
-.barRow:disabled {
-  cursor: default;
-}
-
-.barRow:not(:disabled):hover {
-  background: var(--surface-hover);
-  border-color: var(--line-soft);
-}
-
-.barRow[data-active="true"] {
-  background: var(--accent-soft);
-  border-color: var(--accent-line);
-}
-
-.barRow[data-dimmed="true"] {
-  opacity: 0.36;
-}
-
-.barLabel {
-  font-size: 12.5px;
-  color: var(--ink-2);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.barLabel[data-missing="true"] {
   color: var(--ink-4);
-  font-style: italic;
+  cursor: pointer;
+  transition: color 130ms, border-color 130ms, background-color 130ms;
 }
 
-.barTrack {
-  display: block;
-  width: 100%;
-  height: 12px;
-  background: var(--surface-sunk);
-  border: 1px solid rgba(40, 40, 40, 0.08);
-  overflow: hidden;
+.matchBookmarkBtn:hover {
+  color: var(--accent);
+  border-color: var(--accent-line);
+  background: var(--accent-softer);
 }
 
-.barFill {
-  display: block;
-  height: 100%;
-  background: var(--ink);
-  transition: width 260ms var(--ease-editorial), background-color 140ms;
-}
-
-.barFill[data-highlight="true"] {
-  background: var(--accent);
-}
-
-.barFill[data-missing="true"] {
-  background-color: #ecece3;
-  background-image: repeating-linear-gradient(
-    45deg,
-    rgba(40, 40, 40, 0.34) 0 1.5px,
-    transparent 1.5px 5px
-  );
-  border-right: 1px solid var(--line);
-}
-
-.barCount {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--ink);
-  text-align: right;
-}
-
-.barRow[data-active="true"] .barCount {
+.matchBookmarkBtn[data-saved="true"] {
   color: var(--accent);
 }
 
-/* SVG Monthly Line Chart */
-.svgWrap {
-  width: 100%;
-  overflow-x: auto;
-}
-
-/* Ranked Company Table */
-.rankList {
+.matchEmpty {
+  padding: 40px 20px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--ink-3);
   display: flex;
   flex-direction: column;
-  border-top: 1px solid var(--line-soft);
-}
-
-.rankRow {
-  display: grid;
-  grid-template-columns: 30px minmax(0, 1fr) auto;
   align-items: center;
-  gap: 10px;
-  padding: 10px 8px;
-  border: none;
-  border-bottom: 1px solid var(--line-soft);
-  background: transparent;
-  text-align: left;
-  width: 100%;
-  cursor: pointer;
-  transition: background-color 120ms;
+  gap: 12px;
 }
 
-.rankRow:hover:not(:disabled) {
-  background: var(--surface-hover);
-}
-
-.rankRow[data-unlinked="true"] {
-  cursor: default;
-  opacity: 0.72;
-}
-
-.rankNo {
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--ink-4);
-}
-
-.rankRow[data-top="true"] .rankNo {
-  color: var(--accent);
-}
-
-.rankName {
-  font-size: 13.5px;
-  font-weight: 600;
-  color: var(--ink);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.rankSub {
-  font-size: 11.5px;
-  color: var(--ink-3);
-  margin-top: 2px;
-}
-
-.rankCountBadge {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 600;
-  padding: 2px 8px;
-  border: 1px solid var(--line);
-  background: var(--surface-paper);
-  color: var(--ink);
-}
-
-.rankRow[data-top="true"] .rankCountBadge,
-.rankRow:hover:not(:disabled) .rankCountBadge {
-  border-color: var(--accent-line);
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-
-.subSectionLabel {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  margin-bottom: 7px;
-  color: var(--ink-3);
-}
-
-.coverageFoot {
-  padding: 10px 12px;
-  background: var(--surface-sunk);
+.stateBox {
+  position: relative;
+  margin: 24px;
+  padding: 36px 24px;
   border: 1px dashed var(--line);
-  font-size: 12px;
-  color: var(--ink-2);
+  background: var(--surface-card);
+  text-align: center;
 }
 
-/* Company Dossier Body */
+.emptyHint {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+/* ==========================================================================
+   Shared Company Dossier Body & Standalone /companies/[id] Page
+   ========================================================================== */
+.primaryLinkBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  border: 1px solid var(--accent);
+  transition: background-color 140ms, border-color 140ms;
+}
+
+.primaryLinkBtn:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.ghostBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 12px;
+  background: var(--surface-card);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: border-color 140ms, color 140ms, background-color 140ms;
+}
+
+.ghostBtn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-softer);
+}
+
 .dossierWrap {
   display: flex;
   flex-direction: column;
@@ -653,7 +1347,6 @@
   background: var(--accent-softer);
 }
 
-/* Standalone /companies/[id] Page */
 .standalonePage {
   display: flex;
   flex-direction: column;
@@ -687,14 +1380,45 @@
 
 .standaloneBody {
   width: 100%;
-  max-width: 880px;
+  max-width: 960px;
   margin: 0 auto;
   padding: 28px 28px 56px;
 }
 
-@media (max-width: 720px) {
+@media (max-width: 820px) {
   .page {
-    padding: 16px 14px 40px;
+    height: auto;
+    overflow: visible;
+  }
+
+  .workspaceSplit {
+    display: flex;
+    flex-direction: column;
+    overflow: visible;
+  }
+
+  .visualColumn,
+  .matchColumn,
+  .matchList {
+    flex: 0 0 auto;
+    height: auto;
+    overflow: visible;
+  }
+}
+
+@media (max-width: 720px) {
+  .controlBar {
+    padding: 10px 14px;
+  }
+
+  .visualColumn {
+    padding: 16px 14px 24px;
+  }
+
+  .matchHeader,
+  .matchJobCard {
+    padding-left: 14px;
+    padding-right: 14px;
   }
 
   .standaloneBar,

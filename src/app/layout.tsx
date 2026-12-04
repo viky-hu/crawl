@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
+import { NavigationProvider } from "@/components/navigation/navigation-context";
 import { AppShell } from "@/components/shell/AppShell";
 import "./globals.css";
 
@@ -20,7 +21,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="zh-CN" className={googleSans.variable}>
       <body>
-        <AppShell>{children}</AppShell>
+        <NavigationProvider>
+          <AppShell>{children}</AppShell>
+        </NavigationProvider>
       </body>
     </html>
   );

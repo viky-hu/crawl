@@ -5,8 +5,9 @@ import gsap from "gsap";
 import { CustomEase } from "gsap/CustomEase";
 import { DrawSVGPlugin } from "gsap/DrawSVGPlugin";
 import { SplitText } from "gsap/SplitText";
-import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
+import { AppLink } from "@/components/navigation/AppLink";
+import { useAppRouter } from "@/components/navigation/navigation-context";
 import { BlueprintPerimeter } from "./BlueprintPerimeter";
 import { CanvasCrosshairOverlay } from "./CanvasCrosshairOverlay";
 import { CareerDeskArtwork } from "./CareerDeskArtwork";
@@ -108,6 +109,7 @@ function MarqueeGlyph({ type }: { type: "clock" | "compass" | "hex" }) {
  *            GSAP SplitText masked headline/subtitle, CTA, and infinite marquee
  */
 export function HeronEntranceExperience() {
+  const router = useAppRouter();
   const rootRef = useRef<HTMLDivElement>(null);
   const preloaderOverlayRef = useRef<HTMLDivElement>(null);
   const preloaderMainRef = useRef<HTMLDivElement>(null);
@@ -117,14 +119,111 @@ export function HeronEntranceExperience() {
   const percentRef = useRef<HTMLDivElement>(null);
   const heroTitleRef = useRef<HTMLHeadingElement>(null);
   const heroSubRef = useRef<HTMLParagraphElement>(null);
+  const exitTimelineRef = useRef<gsap.core.Timeline | null>(null);
 
   const [replayKey, setReplayKey] = useState(0);
   const [isSettled, setIsSettled] = useState(false);
+  const [isExiting, setIsExiting] = useState(false);
 
   const handleReplay = useCallback(() => {
+    if (isExiting) return;
     setIsSettled(false);
     setReplayKey((k) => k + 1);
+  }, [isExiting]);
+
+  useEffect(() => {
+    return () => {
+      exitTimelineRef.current?.kill();
+    };
   }, []);
+
+  /**
+   * Architectural exit transition when moving from `/` into any workspace page:
+   * - Top-right 4-column nav cells lift & fade out while vertical dividers retract
+   * - Center drafting console & footer dissolve calmly while brand stays anchored
+   * - Hands off `transitionHint: "from-entrance"` so the left rail draws in seamlessly
+   */
+  const handleEnterWorkspace = useCallback(
+    (event: MouseEvent<HTMLAnchorElement>, href: string) => {
+      if (
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey ||
+        event.button !== 0
+      ) {
+        return;
+      }
+
+      event.preventDefault();
+      if (isExiting) return;
+
+      markEntranceSeenInSession();
+
+      const reducedMotion =
+        typeof window !== "undefined" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      if (reducedMotion || !rootRef.current) {
+        router.push(href, { transitionHint: "from-entrance" });
+        return;
+      }
+
+      setIsExiting(true);
+      const root = rootRef.current;
+
+      const tl = gsap.timeline({
+        defaults: { overwrite: "auto" },
+        onComplete: () => {
+          router.push(href, { transitionHint: "from-entrance" });
+        },
+      });
+      exitTimelineRef.current = tl;
+
+      // Top-right nav menu cells lift and dissolve as vertical rules retract upward
+      tl.to(
+        root.querySelectorAll("[data-heron-nav-cell]"),
+        {
+          y: -12,
+          autoAlpha: 0,
+          duration: 0.24,
+          stagger: 0.03,
+          ease: "power2.in",
+        },
+        0
+      );
+      tl.to(
+        root.querySelectorAll("[data-heron-nav-cell] [data-heron-divider]"),
+        {
+          scaleY: 0,
+          transformOrigin: "top center",
+          duration: 0.2,
+          stagger: 0.025,
+          ease: "power2.in",
+        },
+        0
+      );
+      tl.to(
+        root.querySelectorAll("[data-heron-replay]"),
+        { autoAlpha: 0, duration: 0.16, ease: "power1.in" },
+        0
+      );
+
+      // Center artwork stage and bottom editorial footer settle out
+      tl.to(
+        root.querySelectorAll("[data-heron-exit-stage]"),
+        {
+          y: 12,
+          autoAlpha: 0,
+          duration: 0.26,
+          stagger: 0.04,
+          ease: "power2.in",
+        },
+        0.04
+      );
+    },
+    [isExiting, router]
+  );
 
   // Keyboard shortcut: press R once settled to replay entrance smoothly
   useEffect(() => {
@@ -655,10 +754,11 @@ export function HeronEntranceExperience() {
                     : "";
 
               return (
-                <Link
+                <AppLink
                   key={item.label}
                   href={item.href}
-                  onClick={markEntranceSeenInSession}
+                  data-heron-nav-cell="true"
+                  onClick={(event) => handleEnterWorkspace(event, item.href)}
                   className={`${styles.navCell} ${
                     item.isAccent ? styles.navCellAccent : ""
                   } ${responsiveClass}`}
@@ -672,23 +772,23 @@ export function HeronEntranceExperience() {
                       <ArrowRightIcon />
                     </span>
                   )}
-                </Link>
+                </AppLink>
               );
             })}
           </header>
 
           {/* Center Shaded Artwork Stage */}
-          <main className={styles.heroStage}>
+          <main className={styles.heroStage} data-heron-exit-stage="true">
             <BlueprintPerimeter />
 
             <div className={styles.artworkFrameBox}>
               <CareerDeskArtwork mode="shaded" className={styles.artworkSvg} />
-              <CanvasCrosshairOverlay key={replayKey} interactive={isSettled} />
+              <CanvasCrosshairOverlay key={replayKey} interactive={isSettled && !isExiting} />
             </div>
           </main>
 
           {/* Bottom Hero Content Row */}
-          <footer className={styles.heroFooter}>
+          <footer className={styles.heroFooter} data-heron-exit-stage="true">
             <div className={styles.heroTitleCell}>
               <h1 ref={heroTitleRef} className={styles.heroTitle}>
                 {HERO_HEADLINE_LINES[0]}
@@ -710,9 +810,9 @@ export function HeronEntranceExperience() {
               </p>
             </div>
 
-            <Link
+            <AppLink
               href="/jobs"
-              onClick={markEntranceSeenInSession}
+              onClick={(event) => handleEnterWorkspace(event, "/jobs")}
               className={styles.heroCtaCell}
             >
               <span
@@ -726,7 +826,7 @@ export function HeronEntranceExperience() {
               <span className={styles.heroCtaArrow} data-heron-arrow>
                 <ArrowRightIcon />
               </span>
-            </Link>
+            </AppLink>
 
             <div className={styles.heroMarqueeCell}>
               <span

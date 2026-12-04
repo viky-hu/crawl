@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { AppLink } from "@/components/navigation/AppLink";
 import { BlueprintCorners } from "@/components/ui/BlueprintCorners";
 import {
   AlertIcon,
@@ -11,11 +11,15 @@ import {
 } from "@/components/ui/Icons";
 import { PillTabs } from "@/components/ui/PillTabs";
 import {
+  fetchCrawlStatus,
+  fetchPipelineSamples,
+  triggerCrawlRun,
+} from "@/lib/client/api-client";
+import {
   describeQualityFlag,
   formatTimestamp,
 } from "@/lib/contracts/formatters";
 import type {
-  ApiSuccessEnvelope,
   CrawlRunState,
   CrawlStatusResponse,
   PipelineSamplesResponse,
@@ -35,7 +39,6 @@ type SampleFilter = "all" | "flagged" | "missing_company" | "clean";
 
 export function PipelineWorkspace() {
   const [status, setStatus] = useState<CrawlStatusResponse | null>(null);
-  const [statusNotice, setStatusNotice] = useState<string | undefined>();
   const [mode, setMode] = useState<"offline" | "online">("offline");
   const [maxPages, setMaxPages] = useState(1);
   const [maxJobs, setMaxJobs] = useState(2);
@@ -49,11 +52,9 @@ export function PipelineWorkspace() {
 
   const fetchStatus = useCallback(async () => {
     try {
-      const res = await fetch("/api/crawl/status");
-      const json = (await res.json()) as ApiSuccessEnvelope<CrawlStatusResponse>;
-      if (res.ok && json.data) {
+      const json = await fetchCrawlStatus();
+      if (json.data) {
         setStatus(json.data);
-        setStatusNotice(json.meta.notice);
       }
     } catch {
       // Retain last known snapshot
@@ -62,12 +63,10 @@ export function PipelineWorkspace() {
 
   useEffect(() => {
     let cancelled = false;
-    fetch("/api/crawl/status")
-      .then(async (res) => {
-        const json = (await res.json()) as ApiSuccessEnvelope<CrawlStatusResponse>;
-        if (!cancelled && res.ok && json.data) {
+    fetchCrawlStatus()
+      .then((json) => {
+        if (!cancelled && json.data) {
           setStatus(json.data);
-          setStatusNotice(json.meta.notice);
         }
       })
       .catch(() => {
@@ -88,10 +87,8 @@ export function PipelineWorkspace() {
 
   useEffect(() => {
     let cancelled = false;
-    const qs = sampleFilter === "all" ? "" : `?filter=${sampleFilter}`;
-    fetch(`/api/pipeline/samples${qs}`)
-      .then((res) => res.json())
-      .then((json: ApiSuccessEnvelope<PipelineSamplesResponse>) => {
+    fetchPipelineSamples(sampleFilter)
+      .then((json) => {
         if (cancelled || !json.data) return;
         setSamples(json.data);
         if (json.data.items.length > 0) {
@@ -116,21 +113,16 @@ export function PipelineWorkspace() {
     setSubmitting(true);
     setRunError(null);
     try {
-      const res = await fetch("/api/crawl/runs", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          mode,
-          maxPages,
-          maxJobs,
-          includeCompanies,
-        }),
+      const outcome = await triggerCrawlRun({
+        mode,
+        maxPages,
+        maxJobs,
+        includeCompanies,
       });
-      const json = await res.json();
-      if (!res.ok) {
-        setRunError(json?.error?.message ?? "无法启动任务");
-      } else if (json.data) {
-        setStatus(json.data as CrawlStatusResponse);
+      if (!outcome.ok) {
+        setRunError(outcome.message);
+      } else {
+        setStatus(outcome.data);
       }
     } catch {
       setRunError("请求失败，请稍后重试。");
@@ -182,25 +174,6 @@ export function PipelineWorkspace() {
 
   return (
     <div className={styles.page}>
-      {statusNotice ? <div className={styles.noticeBanner}>{statusNotice}</div> : null}
-
-      <header className={styles.header}>
-        <div>
-          <span className="kicker">03 // CRAWL & PREPROCESSING PIPELINE</span>
-          <h1 className={styles.title}>采集工坊</h1>
-          <p className={styles.sub}>
-            触发有界合规采集或本地离线回放，实时核对累计请求预算、五步流水线与原始字段清洗对照。
-          </p>
-        </div>
-
-        {status ? (
-          <div className={styles.statusBadge} data-state={status.state}>
-            <span className={styles.statusDot} />
-            <span>{STATE_LABELS[status.state]}</span>
-          </div>
-        ) : null}
-      </header>
-
       {status ? (
         <div className={styles.guardWrap}>
           <BlueprintCorners showTicks />
@@ -254,7 +227,15 @@ export function PipelineWorkspace() {
 
       <div className={styles.mainSplit}>
         <section className={styles.panelCard} data-accent="true">
-          <h2 className={styles.panelTitle}>发起有界任务</h2>
+          <div className={styles.panelTitleRow}>
+            <h2 className={styles.panelTitle}>发起有界任务</h2>
+            {status ? (
+              <div className={styles.statusBadge} data-state={status.state}>
+                <span className={styles.statusDot} />
+                <span>{STATE_LABELS[status.state]}</span>
+              </div>
+            ) : null}
+          </div>
 
           <div className={styles.controlGrid}>
             <div>
@@ -378,12 +359,12 @@ export function PipelineWorkspace() {
                 {status.result.stop_reason ?? "正常结束"}
               </div>
               <div style={{ display: "flex", gap: 16, marginTop: 2 }}>
-                <Link href="/jobs" className={styles.receiptLink}>
+                <AppLink href="/jobs" className={styles.receiptLink}>
                   前往校招推送 →
-                </Link>
-                <Link href="/insights" className={styles.receiptLink}>
+                </AppLink>
+                <AppLink href="/insights" className={styles.receiptLink}>
                   前往行情洞察 →
-                </Link>
+                </AppLink>
               </div>
             </div>
           ) : null}

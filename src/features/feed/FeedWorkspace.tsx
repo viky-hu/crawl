@@ -1,8 +1,11 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AppLink } from "@/components/navigation/AppLink";
+import {
+  useAppRouter,
+  useAppSearchParams,
+} from "@/components/navigation/navigation-context";
 import { BlueprintCorners } from "@/components/ui/BlueprintCorners";
 import { Collapse } from "@/components/ui/Collapse";
 import {
@@ -16,6 +19,10 @@ import {
 import { PillTabs } from "@/components/ui/PillTabs";
 import { Sheet } from "@/components/ui/Sheet";
 import {
+  fetchJobDetail,
+  fetchJobsFeed,
+} from "@/lib/client/api-client";
+import {
   evaluateProfileMatches,
   isPushProfileConfigured,
   markJobRead,
@@ -26,11 +33,8 @@ import {
 import {
   formatDateGroupLabel,
   formatSalaryRaw,
-  formatTimestamp,
 } from "@/lib/contracts/formatters";
 import type {
-  ApiSuccessEnvelope,
-  DataSourceMode,
   JobsQueryResponse,
   RecruitmentDetail,
   RecruitmentListItem,
@@ -41,8 +45,8 @@ import styles from "./feed.module.css";
 type FeedViewMode = "all" | "for_me";
 
 export function FeedWorkspace() {
-  const router = useRouter();
-  const searchParams = useSearchParams();
+  const router = useAppRouter();
+  const searchParams = useAppSearchParams();
   const browserState = useBrowserState();
 
   const qParam = searchParams.get("q") ?? "";
@@ -59,8 +63,6 @@ export function FeedWorkspace() {
   const [profileEditorOpen, setProfileEditorOpen] = useState(false);
   const [keywordDraft, setKeywordDraft] = useState("");
 
-  const [dataMode, setDataMode] = useState<DataSourceMode>("demo_fixture");
-  const [notice, setNotice] = useState<string | undefined>();
   const [feedData, setFeedData] = useState<JobsQueryResponse | null>(null);
   const [loadedQueryKey, setLoadedQueryKey] = useState<string>("");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -132,19 +134,10 @@ export function FeedWorkspace() {
   useEffect(() => {
     let cancelled = false;
 
-    fetch(`/api/jobs?${currentQueryKey}`)
-      .then(async (res) => {
-        const json = await res.json();
-        if (!res.ok) {
-          throw new Error(json?.error?.message ?? "加载招聘列表失败");
-        }
-        return json as ApiSuccessEnvelope<JobsQueryResponse>;
-      })
+    fetchJobsFeed(currentQueryKey)
       .then((payload) => {
         if (cancelled) return;
         setFeedData(payload.data);
-        setDataMode(payload.meta.data_mode);
-        setNotice(payload.meta.notice);
         setErrorMsg(null);
         setLoadedQueryKey(currentQueryKey);
       })
@@ -205,14 +198,7 @@ export function FeedWorkspace() {
     if (!activeSelectedId || detailCache[activeSelectedId]) return;
     let cancelled = false;
 
-    fetch(`/api/jobs/${encodeURIComponent(activeSelectedId)}`)
-      .then(async (res) => {
-        const json = await res.json();
-        if (!res.ok) {
-          throw new Error(json?.error?.message ?? "读取岗位详情失败");
-        }
-        return json as ApiSuccessEnvelope<RecruitmentDetail>;
-      })
+    fetchJobDetail(activeSelectedId)
       .then((payload) => {
         if (cancelled) return;
         setDetailCache((prev) => ({ ...prev, [activeSelectedId]: payload.data }));
@@ -266,7 +252,7 @@ export function FeedWorkspace() {
     if (inspectorRef.current) {
       inspectorRef.current.scrollTop = 0;
     }
-    if (typeof window !== "undefined" && window.innerWidth <= 920) {
+    if (typeof window !== "undefined" && window.innerWidth <= 820) {
       setDrawerOpen(true);
     }
   };
@@ -329,45 +315,120 @@ export function FeedWorkspace() {
 
   return (
     <div className={styles.page}>
-      {notice ? (
-        <div className={styles.noticeBanner}>
-          <span className={styles.noticeDot} aria-hidden="true" />
-          <span>{notice}</span>
-        </div>
-      ) : null}
-
-      <div className={styles.headerBand}>
-        <header className={styles.headerRow}>
-          <div className={styles.headerTitleGroup}>
-            <h1 className={styles.headerTitle}>校招推送</h1>
-            <span className={styles.headerSubCode}>
-              INDEX // {String(feedData?.total ?? 0).padStart(3, "0")} RECORDS
+      <section className={styles.controlDeck} aria-label="检索筛选与推送偏好">
+        <form
+          className={styles.toolbarRow}
+          onSubmit={(e) => {
+            e.preventDefault();
+            const trimmed = searchInput.trim() || null;
+            setDraftQuery(null);
+            updateUrlParams({ q: trimmed });
+          }}
+        >
+          <div className={styles.searchWrap}>
+            <span className={styles.searchIcon}>
+              <SearchIcon size={14} />
+            </span>
+            <input
+              ref={searchInputRef}
+              type="text"
+              className={styles.searchInput}
+              value={searchInput}
+              onChange={(e) => setDraftQuery(e.target.value)}
+              placeholder="检索岗位标题、发布单位或招聘正文…"
+              aria-label="关键词搜索"
+            />
+            <span className={styles.searchShortcut}>
+              {searchInput ? (
+                <button
+                  type="button"
+                  className={styles.clearIconBtn}
+                  aria-label="清空"
+                  onClick={() => {
+                    setDraftQuery(null);
+                    updateUrlParams({ q: null });
+                  }}
+                >
+                  <CloseIcon size={13} />
+                </button>
+              ) : (
+                <kbd className={styles.kbdHint}>/</kbd>
+              )}
             </span>
           </div>
 
-          <div className={styles.headerMeta}>
-            <span className={styles.modeTag}>
-              <span
-                className={styles.modeDot}
-                data-demo={dataMode === "demo_fixture"}
-              />
-              {dataMode === "sqlite" ? "SQLITE" : "示例数据"}
-            </span>
-            <span>
-              更新于{" "}
-              <strong className="mono" style={{ color: "var(--ink)" }}>
-                {formatTimestamp(feedData?.latest_collected_at)}
-              </strong>
-            </span>
-            <Link href="/pipeline" className={styles.pipelineLink}>
+          <select
+            className={styles.selectInput}
+            aria-label="地区"
+            value={locationParam}
+            onChange={(e) => updateUrlParams({ location: e.target.value || null })}
+          >
+            <option value="">全部地区</option>
+            {(feedData?.facets.locations ?? []).map((loc) => (
+              <option key={loc} value={loc}>
+                {loc}
+              </option>
+            ))}
+            <option value="__MISSING__">未提供地区</option>
+          </select>
+
+          <select
+            className={styles.selectInput}
+            aria-label="学历"
+            value={educationParam}
+            onChange={(e) => updateUrlParams({ education: e.target.value || null })}
+          >
+            <option value="">全部学历</option>
+            {(feedData?.facets.educations ?? []).map((edu) => (
+              <option key={edu} value={edu}>
+                {edu}
+              </option>
+            ))}
+          </select>
+
+          <select
+            className={styles.selectInput}
+            aria-label="职位类别"
+            value={jobTypeParam}
+            onChange={(e) => updateUrlParams({ jobType: e.target.value || null })}
+          >
+            <option value="">全部类别</option>
+            {(feedData?.facets.jobTypes ?? []).map((jt) => (
+              <option key={jt} value={jt}>
+                {jt}
+              </option>
+            ))}
+          </select>
+
+          <select
+            className={styles.selectInput}
+            aria-label="薪资"
+            value={salaryParam}
+            onChange={(e) => updateUrlParams({ salaryRaw: e.target.value || null })}
+          >
+            <option value="">全部薪资</option>
+            {(feedData?.facets.salaries ?? []).map((sal) => (
+              <option key={sal} value={sal}>
+                {sal}
+              </option>
+            ))}
+            <option value="__MISSING__">未标示薪资</option>
+          </select>
+
+          <div className={styles.toolbarActions}>
+            <button type="submit" className={styles.smallPrimaryBtn}>
+              检索
+            </button>
+            <span className={styles.toolbarSep} aria-hidden="true" />
+            <AppLink href="/pipeline" className={styles.pipelineLink}>
               <PipelineIcon size={13} />
               <span>采集更新</span>
-            </Link>
+            </AppLink>
           </div>
-        </header>
+        </form>
 
-        <section className={styles.profileBar} aria-label="推送偏好">
-          <div className={styles.profileTopRow}>
+        <div className={styles.subControlRow}>
+          <div className={styles.subControlLeft}>
             <PillTabs<FeedViewMode>
               ariaLabel="推送视角"
               value={viewMode}
@@ -391,32 +452,64 @@ export function FeedWorkspace() {
               ]}
             />
 
-            <div className={styles.profileSummary}>
-              <span>
-                {profileConfigured
-                  ? [
-                      ...browserState.profile.locations,
-                      ...browserState.profile.educations,
-                      ...browserState.profile.jobTypes,
-                      ...browserState.profile.keywords,
-                    ]
-                      .slice(0, 5)
-                      .join(" · ")
-                  : "未设置推送偏好"}
-              </span>
-              <button
-                type="button"
-                className={styles.profileToggleBtn}
-                aria-expanded={profileEditorOpen}
-                onClick={() => setProfileEditorOpen((v) => !v)}
-              >
-                <SlidersIcon size={13} />
-                <span>{profileEditorOpen ? "收起偏好" : "设置偏好"}</span>
-              </button>
-            </div>
+            {activeFilters.length > 0 ? (
+              <div className={styles.activeChips}>
+                {activeFilters.map((chip) => (
+                  <span key={chip.key} className={styles.activeChip}>
+                    {chip.label}
+                    <button
+                      type="button"
+                      aria-label={`移除 ${chip.label}`}
+                      onClick={() => {
+                        if (chip.key === "q") setDraftQuery(null);
+                        updateUrlParams({ [chip.key]: null });
+                      }}
+                    >
+                      <CloseIcon size={12} />
+                    </button>
+                  </span>
+                ))}
+                <button
+                  type="button"
+                  className={styles.clearInlineBtn}
+                  onClick={() => {
+                    setDraftQuery(null);
+                    router.replace("/jobs", { scroll: false });
+                  }}
+                >
+                  清空
+                </button>
+              </div>
+            ) : null}
           </div>
 
-          <Collapse open={profileEditorOpen}>
+          <div className={styles.profileSummary}>
+            {profileConfigured ? (
+              <span className={styles.profileSummaryText}>
+                {[
+                  ...browserState.profile.locations,
+                  ...browserState.profile.educations,
+                  ...browserState.profile.jobTypes,
+                  ...browserState.profile.keywords,
+                ]
+                  .slice(0, 4)
+                  .join(" · ")}
+              </span>
+            ) : null}
+            <button
+              type="button"
+              className={styles.profileToggleBtn}
+              aria-expanded={profileEditorOpen}
+              onClick={() => setProfileEditorOpen((v) => !v)}
+            >
+              <SlidersIcon size={13} />
+              <span>{profileEditorOpen ? "收起偏好" : "设置偏好"}</span>
+            </button>
+          </div>
+        </div>
+
+        <Collapse open={profileEditorOpen}>
+          <div className={styles.profileEditorWrap}>
             <div className={styles.profileEditor}>
               <div>
                 <div className={styles.profileFieldLabel}>01 · 意向地区</div>
@@ -518,156 +611,8 @@ export function FeedWorkspace() {
                 ) : null}
               </div>
             </div>
-          </Collapse>
-        </section>
-      </div>
-
-      <section className={styles.toolbar} aria-label="检索与筛选">
-        <form
-          className={styles.toolbarRow}
-          onSubmit={(e) => {
-            e.preventDefault();
-            const trimmed = searchInput.trim() || null;
-            setDraftQuery(null);
-            updateUrlParams({ q: trimmed });
-          }}
-        >
-          <div className={styles.searchWrap}>
-            <span className={styles.searchIcon}>
-              <SearchIcon size={14} />
-            </span>
-            <input
-              ref={searchInputRef}
-              type="text"
-              className={styles.searchInput}
-              value={searchInput}
-              onChange={(e) => setDraftQuery(e.target.value)}
-              placeholder="检索岗位标题、发布单位或招聘正文…"
-              aria-label="关键词搜索"
-            />
-            <span className={styles.searchShortcut}>
-              {searchInput ? (
-                <button
-                  type="button"
-                  className={styles.clearIconBtn}
-                  aria-label="清空"
-                  onClick={() => {
-                    setDraftQuery(null);
-                    updateUrlParams({ q: null });
-                  }}
-                >
-                  <CloseIcon size={13} />
-                </button>
-              ) : (
-                <kbd className={styles.kbdHint}>/</kbd>
-              )}
-            </span>
           </div>
-
-          <select
-            className={styles.selectInput}
-            aria-label="地区"
-            value={locationParam}
-            onChange={(e) => updateUrlParams({ location: e.target.value || null })}
-          >
-            <option value="">全部地区</option>
-            {(feedData?.facets.locations ?? []).map((loc) => (
-              <option key={loc} value={loc}>
-                {loc}
-              </option>
-            ))}
-            <option value="__MISSING__">未提供地区</option>
-          </select>
-
-          <select
-            className={styles.selectInput}
-            aria-label="学历"
-            value={educationParam}
-            onChange={(e) => updateUrlParams({ education: e.target.value || null })}
-          >
-            <option value="">全部学历</option>
-            {(feedData?.facets.educations ?? []).map((edu) => (
-              <option key={edu} value={edu}>
-                {edu}
-              </option>
-            ))}
-          </select>
-
-          <select
-            className={styles.selectInput}
-            aria-label="职位类别"
-            value={jobTypeParam}
-            onChange={(e) => updateUrlParams({ jobType: e.target.value || null })}
-          >
-            <option value="">全部类别</option>
-            {(feedData?.facets.jobTypes ?? []).map((jt) => (
-              <option key={jt} value={jt}>
-                {jt}
-              </option>
-            ))}
-          </select>
-
-          <select
-            className={styles.selectInput}
-            aria-label="薪资"
-            value={salaryParam}
-            onChange={(e) => updateUrlParams({ salaryRaw: e.target.value || null })}
-          >
-            <option value="">全部薪资</option>
-            {(feedData?.facets.salaries ?? []).map((sal) => (
-              <option key={sal} value={sal}>
-                {sal}
-              </option>
-            ))}
-            <option value="__MISSING__">未标示薪资</option>
-          </select>
-
-          <button type="submit" className={styles.smallPrimaryBtn}>
-            检索
-          </button>
-        </form>
-
-        <div className={styles.activeBar}>
-          <div className={styles.activeChips}>
-            <span>
-              当前页 <strong className="mono">{visibleItems.length}</strong> 条
-              {feedData ? (
-                <>
-                  {" "}
-                  / 共 <strong className="mono">{feedData.total}</strong> 条
-                </>
-              ) : null}
-            </span>
-            {activeFilters.map((chip) => (
-              <span key={chip.key} className={styles.activeChip}>
-                {chip.label}
-                <button
-                  type="button"
-                  aria-label={`移除 ${chip.label}`}
-                  onClick={() => {
-                    if (chip.key === "q") setDraftQuery(null);
-                    updateUrlParams({ [chip.key]: null });
-                  }}
-                >
-                  <CloseIcon size={12} />
-                </button>
-              </span>
-            ))}
-          </div>
-
-          {activeFilters.length > 0 ? (
-            <button
-              type="button"
-              className={styles.smallBtn}
-              onClick={() => {
-                setDraftQuery(null);
-                router.replace("/jobs", { scroll: false });
-              }}
-            >
-              清空条件
-            </button>
-          ) : null}
-        </div>
+        </Collapse>
       </section>
 
       <div className={styles.workspaceSplit}>
@@ -778,13 +723,13 @@ export function FeedWorkspace() {
                           <div className={styles.jobMetaLine}>
                             <div className={styles.jobInlineFacts}>
                               {job.company_id ? (
-                                <Link
+                                <AppLink
                                   href={`/companies/${job.company_id}`}
                                   className={styles.companyNameLink}
                                   onClick={(e) => e.stopPropagation()}
                                 >
                                   {job.company_name ?? `企业 #${job.company_id}`}
-                                </Link>
+                                </AppLink>
                               ) : (
                                 <span className={styles.companyNameLink}>
                                   {job.company_name ?? "未关联企业"}

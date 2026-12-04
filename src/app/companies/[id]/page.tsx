@@ -1,9 +1,21 @@
-import Link from "next/link";
+import { AppLink } from "@/components/navigation/AppLink";
 import { notFound } from "next/navigation";
 import { ArrowLeftIcon } from "@/components/ui/Icons";
 import { CompanyDossierBody } from "@/features/insights/CompanyDossierBody";
 import styles from "@/features/insights/insights.module.css";
-import { getCompanyDossier } from "@/lib/server/data-source";
+import { getCompanyDossier, loadDataStore } from "@/lib/server/data-source";
+
+export async function generateStaticParams() {
+  const store = await loadDataStore();
+  const ids = new Set<string>();
+  for (const company of store.companies) {
+    if (company.company_id) ids.add(company.company_id);
+  }
+  for (const job of store.recruitments) {
+    if (job.company_id) ids.add(job.company_id);
+  }
+  return Array.from(ids).map((id) => ({ id }));
+}
 
 export default async function CompanyDetailPage({
   params,
@@ -20,10 +32,10 @@ export default async function CompanyDetailPage({
   return (
     <div className={styles.standalonePage}>
       <div className={styles.standaloneBar}>
-        <Link href="/insights" className={styles.backLink}>
+        <AppLink href="/insights" className={styles.backLink}>
           <ArrowLeftIcon size={14} />
           <span>返回行情洞察</span>
-        </Link>
+        </AppLink>
         <span className="mono" style={{ fontSize: 11.5, color: "var(--ink-4)" }}>
           EMPLOYER #{result.data.company_id}
         </span>

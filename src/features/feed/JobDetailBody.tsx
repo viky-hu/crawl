@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
+import { AppLink } from "@/components/navigation/AppLink";
 import { BlueprintCorners } from "@/components/ui/BlueprintCorners";
 import { Collapse } from "@/components/ui/Collapse";
 import {
@@ -95,13 +95,13 @@ export function JobDetailBody({
 
         <div className={styles.detailCompanyBar}>
           {job.company_id ? (
-            <Link
+            <AppLink
               href={`/companies/${job.company_id}`}
               className={styles.detailCompanyLink}
             >
               <BuildingIcon size={14} />
               <span>{job.company_name ?? `企业 #${job.company_id}`}</span>
-            </Link>
+            </AppLink>
           ) : (
             <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
               <BuildingIcon size={14} />
@@ -146,10 +146,10 @@ export function JobDetailBody({
           <span>{isSaved ? "已加入待投" : "加入待投"}</span>
         </button>
         {showExpandLink ? (
-          <Link href={`/jobs/${job.source_id}`} className={styles.secondaryAction}>
+          <AppLink href={`/jobs/${job.source_id}`} className={styles.secondaryAction}>
             <ExpandIcon size={14} />
             <span>独立页精读</span>
-          </Link>
+          </AppLink>
         ) : null}
       </div>
 

@@ -4,30 +4,24 @@
    ========================================================================== */
 
 .page {
-  padding: 24px 28px 56px;
+  width: 100%;
+  max-width: 1260px;
+  margin: 0 auto;
+  padding: 20px 24px 52px;
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 18px;
   container: shortlist-page / inline-size;
 }
 
-.header {
+.topUtilityBar {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  gap: 14px;
-  padding-bottom: 16px;
+  gap: 10px 14px;
+  padding-bottom: 14px;
   border-bottom: 1px solid var(--line);
-}
-
-.title {
-  margin: 4px 0 0;
-  font-family: var(--font-display);
-  font-size: clamp(22px, 2.2cqw, 28px);
-  font-weight: 600;
-  letter-spacing: 0.03em;
-  color: var(--ink);
 }
 
 .sub {

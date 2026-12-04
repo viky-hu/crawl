@@ -79,6 +79,15 @@
   color: var(--accent);
 }
 
+@media (max-width: 480px) {
+  .pillTab {
+    padding: 6px 8px;
+    font-size: 11.5px;
+    letter-spacing: 0.01em;
+    gap: 4px;
+  }
+}
+
 /* Collapse (smooth CSS grid row expansion) */
 .collapse {
   display: grid;

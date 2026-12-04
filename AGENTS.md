@@ -15,3 +15,14 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - 技能要求和福利待遇保留原文，不添加词典匹配、标签提取或语义推断。
 - 请求保持串行、至少3秒间隔、累计预算及失败停止条件，不绕过登录、验证码、403或429。
 - 采集结果、数据库、HTML快照、个人联系信息及本地环境文件不提交到Git。
+
+<!-- vnext:start -->
+## Deploy with vnext
+
+This project is linked to vnext.
+
+- Project ID: `p_xqop864e27ji`
+- Config: `.vnext/config.json`
+- Deploy: `vnext deploy`
+
+<!-- vnext:end -->

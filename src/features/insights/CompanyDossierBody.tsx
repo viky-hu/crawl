@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { AppLink } from "@/components/navigation/AppLink";
 import { BlueprintCorners } from "@/components/ui/BlueprintCorners";
 import { AlertIcon, ChevronRightIcon, ExternalLinkIcon } from "@/components/ui/Icons";
 import { formatSalaryRaw, formatTimestamp } from "@/lib/contracts/formatters";
@@ -39,19 +39,19 @@ export function CompanyDossierBody({
               <ExternalLinkIcon size={13} />
             </a>
           ) : null}
-          <Link
+          <AppLink
             href={`/jobs?companyId=${encodeURIComponent(dossier.company_id)}`}
             className={styles.ghostBtn}
           >
             筛选全部岗位
-          </Link>
+          </AppLink>
           {showFullPageLink ? (
-            <Link
+            <AppLink
               href={`/companies/${dossier.company_id}`}
               className={styles.ghostBtn}
             >
               独立页查看
-            </Link>
+            </AppLink>
           ) : null}
         </div>
       </div>
@@ -125,7 +125,7 @@ export function CompanyDossierBody({
           {dossier.jobs.map((job) => {
             const salary = formatSalaryRaw(job.salary_raw);
             return (
-              <Link
+              <AppLink
                 key={job.source_id}
                 href={`/jobs/${job.source_id}`}
                 className={styles.dossierJobCard}
@@ -166,7 +166,7 @@ export function CompanyDossierBody({
                   </div>
                 </div>
                 <ChevronRightIcon size={16} style={{ flexShrink: 0, color: "var(--ink-4)" }} />
-              </Link>
+              </AppLink>
             );
           })}
         </div>

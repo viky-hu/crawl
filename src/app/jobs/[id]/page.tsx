@@ -1,9 +1,14 @@
-import Link from "next/link";
+import { AppLink } from "@/components/navigation/AppLink";
 import { notFound } from "next/navigation";
 import { ArrowLeftIcon } from "@/components/ui/Icons";
 import { JobDetailBody } from "@/features/feed/JobDetailBody";
 import styles from "@/features/feed/feed.module.css";
-import { getJobById } from "@/lib/server/data-source";
+import { getJobById, loadDataStore } from "@/lib/server/data-source";
+
+export async function generateStaticParams() {
+  const store = await loadDataStore();
+  return store.recruitments.map((job) => ({ id: job.source_id }));
+}
 
 export default async function JobDetailPage({
   params,
@@ -20,10 +25,10 @@ export default async function JobDetailPage({
   return (
     <div className={styles.standalonePage}>
       <div className={styles.standaloneBar}>
-        <Link href="/jobs" className={styles.backLink}>
+        <AppLink href="/jobs" className={styles.backLink}>
           <ArrowLeftIcon size={14} />
           <span>返回校招推送</span>
-        </Link>
+        </AppLink>
         <span className="mono" style={{ fontSize: 11.5, color: "var(--ink-4)" }}>
           RECORD #{result.data.source_id}
         </span>

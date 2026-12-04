@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useRef, useState } from "react";
+import { AppLink } from "@/components/navigation/AppLink";
 import { BlueprintCorners } from "@/components/ui/BlueprintCorners";
 import { ExportMenu } from "@/components/ui/ExportMenu";
 import { CloseIcon, ExternalLinkIcon, UploadIcon } from "@/components/ui/Icons";
@@ -108,14 +108,19 @@ export function ShortlistWorkspace() {
 
   return (
     <div className={styles.page}>
-      <header className={styles.header}>
-        <div>
-          <span className="kicker">02 // LOCAL APPLICATION TRACKER</span>
-          <h1 className={styles.title}>待投清单</h1>
-          <p className={styles.sub}>
-            零登录纯浏览器本地存储，支持投递进度自记、个人备注及 Markdown / CSV / JSON 导入导出。
-          </p>
-        </div>
+      <div className={styles.topUtilityBar}>
+        <PillTabs<StageFilter>
+          ariaLabel="按状态筛选"
+          value={stageFilter}
+          onChange={setStageFilter}
+          options={[
+            { value: "all", label: "全部", count: state.shortlist.length },
+            { value: "considering", label: "待评估", count: countByStage("considering") },
+            { value: "applied", label: "已投递", count: countByStage("applied") },
+            { value: "interview", label: "笔试/面试", count: countByStage("interview") },
+            { value: "archived", label: "已结束", count: countByStage("archived") },
+          ]}
+        />
 
         <div className={styles.headerActions}>
           <input
@@ -161,7 +166,7 @@ export function ShortlistWorkspace() {
             ]}
           />
         </div>
-      </header>
+      </div>
 
       {toast ? <div className={styles.toast}>{toast}</div> : null}
 
@@ -193,21 +198,6 @@ export function ShortlistWorkspace() {
         </dl>
       </div>
 
-      <div className={styles.toolbar}>
-        <PillTabs<StageFilter>
-          ariaLabel="按状态筛选"
-          value={stageFilter}
-          onChange={setStageFilter}
-          options={[
-            { value: "all", label: "全部", count: state.shortlist.length },
-            { value: "considering", label: "待评估", count: countByStage("considering") },
-            { value: "applied", label: "已投递", count: countByStage("applied") },
-            { value: "interview", label: "笔试/面试", count: countByStage("interview") },
-            { value: "archived", label: "已结束", count: countByStage("archived") },
-          ]}
-        />
-      </div>
-
       {visible.length === 0 ? (
         <div className={styles.emptyCard}>
           <BlueprintCorners />
@@ -215,9 +205,9 @@ export function ShortlistWorkspace() {
             {state.shortlist.length === 0 ? "还没有收藏岗位" : "该分类下暂无岗位"}
           </strong>
           <span>在校招推送目录中点击书签图标即可加入个人待投清单。</span>
-          <Link href="/jobs" className={styles.primaryLink}>
+          <AppLink href="/jobs" className={styles.primaryLink}>
             前往校招推送 →
-          </Link>
+          </AppLink>
         </div>
       ) : (
         <div className={styles.list}>
@@ -230,9 +220,9 @@ export function ShortlistWorkspace() {
                 </span>
 
                 <div>
-                  <Link href={`/jobs/${entry.source_id}`} className={styles.rowTitle}>
+                  <AppLink href={`/jobs/${entry.source_id}`} className={styles.rowTitle}>
                     {entry.title}
-                  </Link>
+                  </AppLink>
                   <div className={styles.rowMeta}>
                     <span style={{ color: "var(--ink-2)", fontWeight: 500 }}>
                       {entry.company_name}
@@ -320,7 +310,7 @@ export function ShortlistWorkspace() {
         ) : (
           <div className={styles.historyGrid}>
             {state.history.slice(0, 12).map((item) => (
-              <Link
+              <AppLink
                 key={item.source_id}
                 href={`/jobs/${item.source_id}`}
                 className={styles.historyCard}
@@ -335,7 +325,7 @@ export function ShortlistWorkspace() {
                 <span className={styles.historyMeta}>
                   <span className="mono">{formatTimestamp(item.viewed_at)}</span>
                 </span>
-              </Link>
+              </AppLink>
             ))}
           </div>
         )}

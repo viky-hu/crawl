@@ -1,22 +1,16 @@
-# Node / Next.js / Vinext / Cloudflare
+# Node / Next.js
 /node_modules/
 /.next/
-/.vinext/
-/.cloudflare/
-/.wrangler/
-/dist/
 /out/
 /build/
 /coverage/
 /.env*
 !/.env.example
-/.dev.vars*
 /.vercel/
 *.log
 *.pem
 *.tsbuildinfo
 next-env.d.ts
-worker-configuration.d.ts
 .eslintcache
 
 # OS & Editor
